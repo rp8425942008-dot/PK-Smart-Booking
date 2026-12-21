@@ -5,139 +5,195 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
     EditText etUserId, etPassword, etFrom, etTo, etTrainNo;
-    EditText etName1, etAge1, etGender1, etName2, etAge2, etGender2;
-    Spinner spinnerQuota, spinnerClass;
+    TextView tvFromSuggestion, tvToSuggestion, tvTrainList, tvDate;
+    Spinner spinnerAccounts, spinnerQuota, spinnerClass;
     RadioGroup rgPayment;
-    TextView tvTrainList, tvDate;
-    Button btnSearchTrains, btnPickDate, btnAddPassenger, btnSaveDetails, btnStartAutoBook;
+    LinearLayout llPassengers;
+    Button btnSaveAccount, btnSearchTrains, btnPickDate, btnAddPassenger, btnSaveDetails, btnStartAutoBook;
+
+    List<LinearLayout> passengerRows = new ArrayList<>();
+    Map<String, String> stationMap = new HashMap<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Bind views
         etUserId = findViewById(R.id.etUserId);
         etPassword = findViewById(R.id.etPassword);
         etFrom = findViewById(R.id.etFrom);
         etTo = findViewById(R.id.etTo);
         etTrainNo = findViewById(R.id.etTrainNo);
-        etName1 = findViewById(R.id.etName1);
-        etAge1 = findViewById(R.id.etAge1);
-        etGender1 = findViewById(R.id.etGender1);
-        etName2 = findViewById(R.id.etName2);
-        etAge2 = findViewById(R.id.etAge2);
-        etGender2 = findViewById(R.id.etGender2);
+        tvFromSuggestion = findViewById(R.id.tvFromSuggestion);
+        tvToSuggestion = findViewById(R.id.tvToSuggestion);
+        tvTrainList = findViewById(R.id.tvTrainList);
+        tvDate = findViewById(R.id.tvDate);
+        spinnerAccounts = findViewById(R.id.spinnerAccounts);
         spinnerQuota = findViewById(R.id.spinnerQuota);
         spinnerClass = findViewById(R.id.spinnerClass);
         rgPayment = findViewById(R.id.rgPayment);
-        tvTrainList = findViewById(R.id.tvTrainList);
-        tvDate = findViewById(R.id.tvDate);
+        llPassengers = findViewById(R.id.llPassengers);
+        btnSaveAccount = findViewById(R.id.btnSaveAccount);
         btnSearchTrains = findViewById(R.id.btnSearchTrains);
         btnPickDate = findViewById(R.id.btnPickDate);
         btnAddPassenger = findViewById(R.id.btnAddPassenger);
         btnSaveDetails = findViewById(R.id.btnSaveDetails);
         btnStartAutoBook = findViewById(R.id.btnStartAutoBook);
 
-        // Quota Dropdown Setup
+        // Station Map (Shortcut -> Full Name)
+        stationMap.put("jnu", "JAUNPUR CITY (JNU)");
+        stationMap.put("ltt", "LOKMANYA TILAK TERMINUS (LTT)");
+        stationMap.put("cst", "CST MUMBAI (CSTM)");
+        stationMap.put("ndls", "NEW DELHI (NDLS)");
+        stationMap.put("bpl", "BHOPAL (BPL)");
+
+        // Dropdowns
         String[] quotas = {"General", "Tatkal", "Premium Tatkal", "Ladies", "Senior Citizen"};
         ArrayAdapter<String> quotaAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, quotas);
         quotaAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerQuota.setAdapter(quotaAdapter);
 
-        // Class Dropdown Setup
         String[] classes = {"SL", "3A", "2A", "1A"};
         ArrayAdapter<String> classAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, classes);
         classAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerClass.setAdapter(classAdapter);
 
-        // Load saved data
+        // Multiple Account Dropdown load
+        loadAccountsSpinner();
+
+        // Account Spinner select listener
+        spinnerAccounts.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                String selectedAccount = spinnerAccounts.getSelectedItem().toString();
+                if (selectedAccount.contains("|")) {
+                    String[] parts = selectedAccount.split("\\|");
+                    etUserId.setText(parts[0].trim());
+                    etPassword.setText(parts[1].trim());
+                }
+            }
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+        });
+
+        // Save Account button
+        btnSaveAccount.setOnClickListener(v -> {
+            String uid = etUserId.getText().toString().trim();
+            String pass = etPassword.getText().toString().trim();
+            if (uid.isEmpty() || pass.isEmpty()) {
+                Toast.makeText(this, "User ID aur Password daaliye", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            SharedPreferences prefs = getSharedPreferences("PKAccounts", MODE_PRIVATE);
+            String accounts = prefs.getString("accounts", "");
+            String newEntry = uid + "|" + pass;
+            if (!accounts.contains(newEntry)) {
+                accounts = accounts.isEmpty() ? newEntry : accounts + ";" + newEntry;
+                prefs.edit().putString("accounts", accounts).apply();
+            }
+            loadAccountsSpinner();
+            Toast.makeText(this, "Account Save Ho Gaya!", Toast.LENGTH_SHORT).show();
+        });
+
+        // Station Auto-Suggest
+        etFrom.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                String input = s.toString().toLowerCase().trim();
+                if (stationMap.containsKey(input)) {
+                    tvFromSuggestion.setText("Full Name: " + stationMap.get(input));
+                } else {
+                    tvFromSuggestion.setText("");
+                }
+            }
+            public void afterTextChanged(Editable s) {}
+        });
+
+        etTo.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                String input = s.toString().toLowerCase().trim();
+                if (stationMap.containsKey(input)) {
+                    tvToSuggestion.setText("Full Name: " + stationMap.get(input));
+                } else {
+                    tvToSuggestion.setText("");
+                }
+            }
+            public void afterTextChanged(Editable s) {}
+        });
+
+        // Load saved general data
         SharedPreferences prefs = getSharedPreferences("PKData", MODE_PRIVATE);
-        etUserId.setText(prefs.getString("userId", ""));
-        etPassword.setText(prefs.getString("password", ""));
         etFrom.setText(prefs.getString("from", ""));
         etTo.setText(prefs.getString("to", ""));
         etTrainNo.setText(prefs.getString("trainNo", ""));
-        etName1.setText(prefs.getString("name1", ""));
-        etAge1.setText(prefs.getString("age1", ""));
-        etGender1.setText(prefs.getString("gender1", ""));
-        etName2.setText(prefs.getString("name2", ""));
-        etAge2.setText(prefs.getString("age2", ""));
-        etGender2.setText(prefs.getString("gender2", ""));
         tvDate.setText(prefs.getString("date", "No date selected"));
+
+        // Add default passengers
+        addPassengerRow(prefs.getString("name1", ""), prefs.getString("age1", ""), prefs.getString("gender1", ""));
+        addPassengerRow(prefs.getString("name2", ""), prefs.getString("age2", ""), prefs.getString("gender2", ""));
 
         // Date Picker
         btnPickDate.setOnClickListener(v -> {
             Calendar c = Calendar.getInstance();
             DatePickerDialog dpd = new DatePickerDialog(MainActivity.this, (view, year, month, dayOfMonth) -> {
-                String dateStr = dayOfMonth + "/" + (month + 1) + "/" + year;
+                String dateStr = String.format("%02d/%02d/%04d", dayOfMonth, month + 1, year);
                 tvDate.setText(dateStr);
             }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
             dpd.show();
         });
 
-        // Search Trains (dummy list example)
+        // Search Trains (Date-wise dummy)
         btnSearchTrains.setOnClickListener(v -> {
             String from = etFrom.getText().toString().trim();
             String to = etTo.getText().toString().trim();
-            if (from.isEmpty() || to.isEmpty()) {
-                Toast.makeText(MainActivity.this, "From aur To station daaliye", Toast.LENGTH_SHORT).show();
+            String date = tvDate.getText().toString();
+            if (from.isEmpty() || to.isEmpty() || date.equals("No date selected")) {
+                Toast.makeText(this, "From, To aur Date select kijiye!", Toast.LENGTH_SHORT).show();
                 return;
             }
-            String trainList = "12137 - Punjab Mail\n11056 - Godan Express\n12345 - Sample Express";
+            String trainList = "12137 - Punjab Mail (Departure 10:00)\n" +
+                               "11056 - Godan Express (Departure 14:30)\n" +
+                               "12345 - Sample Express (Departure 18:00)";
             tvTrainList.setText(trainList);
-            Toast.makeText(MainActivity.this, "Train list update ho gayi (dummy)", Toast.LENGTH_SHORT).show();
         });
 
         // Add Passenger
         btnAddPassenger.setOnClickListener(v -> {
-            Toast.makeText(MainActivity.this, "Agle step mein 6 passengers ka full system aayega!", Toast.LENGTH_SHORT).show();
+            if (passengerRows.size() >= 6) {
+                Toast.makeText(this, "Max 6 passengers allowed", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            addPassengerRow("", "", "");
         });
 
-        // Save All Details
-        btnSaveDetails.setOnClickListener(v -> {
-            SharedPreferences.Editor editor = getSharedPreferences("PKData", MODE_PRIVATE).edit();
-            editor.putString("userId", etUserId.getText().toString());
-            editor.putString("password", etPassword.getText().toString());
-            editor.putString("from", etFrom.getText().toString());
-            editor.putString("to", etTo.getText().toString());
-            editor.putString("trainNo", etTrainNo.getText().toString());
-            editor.putString("quota", spinnerQuota.getSelectedItem().toString());
-            editor.putString("class", spinnerClass.getSelectedItem().toString());
-            editor.putString("date", tvDate.getText().toString());
-            editor.putString("name1", etName1.getText().toString());
-            editor.putString("age1", etAge1.getText().toString());
-            editor.putString("gender1", etGender1.getText().toString());
-            editor.putString("name2", etName2.getText().toString());
-            editor.putString("age2", etAge2.getText().toString());
-            editor.putString("gender2", etGender2.getText().toString());
+        btnSaveDetails.setOnClickListener(v -> saveAllDetails());
 
-            int selectedPaymentId = rgPayment.getCheckedRadioButtonId();
-            RadioButton rb = findViewById(selectedPaymentId);
-            editor.putString("paymentMethod", rb != null ? rb.getText().toString() : "PhonePe/UPI QR");
-
-            editor.apply();
-            Toast.makeText(MainActivity.this, "Saari Details Save Ho Gayi!", Toast.LENGTH_SHORT).show();
-        });
-
-        // Start Auto Booking
         btnStartAutoBook.setOnClickListener(v -> {
-            btnSaveDetails.performClick();
-            Toast.makeText(MainActivity.this, "Auto Booking start... IRCTC khul raha hai!", Toast.LENGTH_LONG).show();
+            saveAllDetails();
             Intent intent = getPackageManager().getLaunchIntentForPackage("cris.org.in.prs.ima");
             if (intent != null) {
                 startActivity(intent);
@@ -145,5 +201,80 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.irctc.co.in")));
             }
         });
+    }
+
+    private void loadAccountsSpinner() {
+        SharedPreferences prefs = getSharedPreferences("PKAccounts", MODE_PRIVATE);
+        String accounts = prefs.getString("accounts", "");
+        List<String> accountList = new ArrayList<>();
+        accountList.add("-- Select Account --");
+        if (!accounts.isEmpty()) {
+            for (String a : accounts.split(";")) {
+                accountList.add(a);
+            }
+        }
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, accountList);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerAccounts.setAdapter(adapter);
+    }
+
+    private void addPassengerRow(String name, String age, String gender) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        EditText etName = new EditText(this);
+        etName.setHint("Name");
+        etName.setText(name);
+        etName.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.2f));
+
+        EditText etAge = new EditText(this);
+        etAge.setHint("Age");
+        etAge.setText(age);
+        etAge.setInputType(InputType.TYPE_CLASS_NUMBER);
+        etAge.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.6f));
+
+        EditText etGender = new EditText(this);
+        etGender.setHint("M/F");
+        etGender.setText(gender);
+        etGender.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.6f));
+
+        row.addView(etName);
+        row.addView(etAge);
+        row.addView(etGender);
+
+        llPassengers.addView(row);
+        passengerRows.add(row);
+    }
+
+    private void saveAllDetails() {
+        SharedPreferences.Editor editor = getSharedPreferences("PKData", MODE_PRIVATE).edit();
+        editor.putString("userId", etUserId.getText().toString());
+        editor.putString("password", etPassword.getText().toString());
+        editor.putString("from", etFrom.getText().toString());
+        editor.putString("to", etTo.getText().toString());
+        editor.putString("trainNo", etTrainNo.getText().toString());
+        editor.putString("quota", spinnerQuota.getSelectedItem().toString());
+        editor.putString("class", spinnerClass.getSelectedItem().toString());
+        editor.putString("date", tvDate.getText().toString());
+
+        int selectedPaymentId = rgPayment.getCheckedRadioButtonId();
+        RadioButton rb = findViewById(selectedPaymentId);
+        editor.putString("paymentMethod", rb != null ? rb.getText().toString() : "PhonePe/UPI QR");
+
+        for (int i = 0; i < passengerRows.size(); i++) {
+            LinearLayout row = passengerRows.get(i);
+            EditText etName = (EditText) row.getChildAt(0);
+            EditText etAge = (EditText) row.getChildAt(1);
+            EditText etGender = (EditText) row.getChildAt(2);
+
+            editor.putString("name" + (i + 1), etName.getText().toString());
+            editor.putString("age" + (i + 1), etAge.getText().toString());
+            editor.putString("gender" + (i + 1), etGender.getText().toString());
+        }
+        editor.apply();
+        Toast.makeText(this, "Saari Details Save Ho Gayi!", Toast.LENGTH_SHORT).show();
     }
 }

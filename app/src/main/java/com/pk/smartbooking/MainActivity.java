@@ -12,63 +12,99 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
 
-    EditText etUserId, etPassword, etName, etAge;
-    Button btnSave, btnOpenIrctc, btnOpenEdge;
+    EditText etUserId, etPassword, etFrom, etTo, etDate, etTrainNo, etQuota, etClass;
+    EditText etName1, etAge1, etGender1, etName2, etAge2, etGender2;
+    Button btnSaveDetails, btnStartAutoBook;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        // Login fields
         etUserId = findViewById(R.id.etUserId);
         etPassword = findViewById(R.id.etPassword);
-        etName = findViewById(R.id.etName);
-        etAge = findViewById(R.id.etAge);
-        btnSave = findViewById(R.id.btnSave);
-        btnOpenIrctc = findViewById(R.id.btnOpenIrctc);
-        btnOpenEdge = findViewById(R.id.btnOpenEdge);
 
+        // Journey fields
+        etFrom = findViewById(R.id.etFrom);
+        etTo = findViewById(R.id.etTo);
+        etDate = findViewById(R.id.etDate);
+        etTrainNo = findViewById(R.id.etTrainNo);
+        etQuota = findViewById(R.id.etQuota);
+        etClass = findViewById(R.id.etClass);
+
+        // Passenger 1
+        etName1 = findViewById(R.id.etName1);
+        etAge1 = findViewById(R.id.etAge1);
+        etGender1 = findViewById(R.id.etGender1);
+
+        // Passenger 2
+        etName2 = findViewById(R.id.etName2);
+        etAge2 = findViewById(R.id.etAge2);
+        etGender2 = findViewById(R.id.etGender2);
+
+        // Buttons
+        btnSaveDetails = findViewById(R.id.btnSaveDetails);
+        btnStartAutoBook = findViewById(R.id.btnStartAutoBook);
+
+        // Purana saved data load karein
         SharedPreferences prefs = getSharedPreferences("PKData", MODE_PRIVATE);
         etUserId.setText(prefs.getString("userId", ""));
         etPassword.setText(prefs.getString("password", ""));
-        etName.setText(prefs.getString("name", ""));
-        etAge.setText(prefs.getString("age", ""));
+        etFrom.setText(prefs.getString("from", ""));
+        etTo.setText(prefs.getString("to", ""));
+        etDate.setText(prefs.getString("date", ""));
+        etTrainNo.setText(prefs.getString("trainNo", ""));
+        etQuota.setText(prefs.getString("quota", ""));
+        etClass.setText(prefs.getString("class", ""));
+        etName1.setText(prefs.getString("name1", ""));
+        etAge1.setText(prefs.getString("age1", ""));
+        etGender1.setText(prefs.getString("gender1", ""));
+        etName2.setText(prefs.getString("name2", ""));
+        etAge2.setText(prefs.getString("age2", ""));
+        etGender2.setText(prefs.getString("gender2", ""));
 
-        btnSave.setOnClickListener(new View.OnClickListener() {
+        // Save All Details button
+        btnSaveDetails.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 SharedPreferences.Editor editor = getSharedPreferences("PKData", MODE_PRIVATE).edit();
                 editor.putString("userId", etUserId.getText().toString());
                 editor.putString("password", etPassword.getText().toString());
-                editor.putString("name", etName.getText().toString());
-                editor.putString("age", etAge.getText().toString());
+                editor.putString("from", etFrom.getText().toString());
+                editor.putString("to", etTo.getText().toString());
+                editor.putString("date", etDate.getText().toString());
+                editor.putString("trainNo", etTrainNo.getText().toString());
+                editor.putString("quota", etQuota.getText().toString());
+                editor.putString("class", etClass.getText().toString());
+                editor.putString("name1", etName1.getText().toString());
+                editor.putString("age1", etAge1.getText().toString());
+                editor.putString("gender1", etGender1.getText().toString());
+                editor.putString("name2", etName2.getText().toString());
+                editor.putString("age2", etAge2.getText().toString());
+                editor.putString("gender2", etGender2.getText().toString());
                 editor.apply();
-                Toast.makeText(MainActivity.this, "Sab Details Save Ho Gaye!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(MainActivity.this, "Saari Details Save Ho Gayi!", Toast.LENGTH_SHORT).show();
             }
         });
 
-        // IRCTC Rail Connect app open karne ke liye
-        btnOpenIrctc.setOnClickListener(new View.OnClickListener() {
+        // Start Auto Booking button
+        btnStartAutoBook.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                // Pehle data save karein
+                btnSaveDetails.performClick();
+
+                // IRCTC Rail Connect app kholein
                 Intent intent = getPackageManager().getLaunchIntentForPackage("cris.org.in.prs.ima");
                 if (intent != null) {
                     startActivity(intent);
+                    Toast.makeText(MainActivity.this, "IRCTC khul raha hai... Auto-fill active!", Toast.LENGTH_LONG).show();
                 } else {
-                    Toast.makeText(MainActivity.this, "IRCTC App install nahi hai", Toast.LENGTH_SHORT).show();
-                }
-            }
-        });
-
-        // Edge Browser open karne ke liye
-        btnOpenEdge.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = getPackageManager().getLaunchIntentForPackage("com.microsoft.emmx");
-                if (intent != null) {
-                    startActivity(intent);
-                } else {
-                    Toast.makeText(MainActivity.this, "Edge Browser install nahi hai", Toast.LENGTH_SHORT).show();
+                    // Agar IRCTC app nahi hai toh browser mein kholo
+                    Intent webIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.irctc.co.in"));
+                    startActivity(webIntent);
+                    Toast.makeText(MainActivity.this, "Browser mein IRCTC khul raha hai!", Toast.LENGTH_LONG).show();
                 }
             }
         });

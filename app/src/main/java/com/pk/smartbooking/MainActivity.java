@@ -246,14 +246,18 @@ btnPickDate.setOnClickListener(v -> {
     btnSaveDetails.setOnClickListener(v -> saveAllDetails());
 
     btnStartAutoBook.setOnClickListener(v -> {
-        saveAllDetails();
-        Intent intent = getPackageManager().getLaunchIntentForPackage("cris.org.in.prs.ima");
-        if (intent != null) {
-            startActivity(intent);
-        } else {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.irctc.co.in")));
-        }
-    });
+    saveAllDetails();
+    Intent intent = getPackageManager().getLaunchIntentForPackage("cris.org.in.prs.ima");
+    if (intent == null) {
+        intent = getPackageManager().getLaunchIntentForPackage("cris.org.in.prs.ima_2");
+    }
+    if (intent != null) {
+        startActivity(intent);
+    } else {
+        Toast.makeText(MainActivity.this, "IRCTC app nahi mili, browser khol rahe hain", Toast.LENGTH_LONG).show();
+        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.irctc.co.in")));
+    }
+});
 }
 private String extractCode(String fullStationName) {
     int start = fullStationName.lastIndexOf("(");

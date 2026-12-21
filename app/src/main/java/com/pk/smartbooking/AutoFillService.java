@@ -1,77 +1,59 @@
 package com.pk.smartbooking;
 
 import android.accessibilityservice.AccessibilityService;
-import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.util.List;
 
 public class AutoFillService extends AccessibilityService {
 
-    @Override
-    public void onServiceConnected() {
-        super.onServiceConnected();
-        // Service connect hone par notification/status set karein
-        AccessibilityServiceInfo info = getServiceInfo();
-        if (info != null) {
-            info.eventTypes = AccessibilityEvent.TYPES_ALL_MASK;
-            info.feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC;
-            info.flags |= AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
-            setServiceInfo(info);
-        }
-    }
+    private static final String TAG = "PKSmartBooking";
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
         if (event == null) return;
 
-        // Jab screen par koi text box focus ho ya window change ho
-        if (event.getEventType() == AccessibilityEvent.TYPE_VIEW_FOCUSED ||
-            event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+        if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+            event.getEventType() == AccessibilityEvent.TYPE_VIEW_FOCUSED) {
 
             AccessibilityNodeInfo root = getRootInActiveWindow();
             if (root == null) return;
 
-            // Saved data nikalein
-            SharedPreferences prefs = getSharedPreferences("PKData", Context.MODE_PRIVATE);
-            String savedName = prefs.getString("name", "");
-            String savedAge = prefs.getString("age", "");
+            // Har EditText ki jankari log karein
+            List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByViewId("android:id/edit");
+            if (nodes != null && !nodes.isEmpty()) {
+                for (int i = 0; i < nodes.size(); i++) {
+                    AccessibilityNodeInfo node = nodes.get(i);
+                    Log.d(TAG, "Box " + i + " | Hint: " + node.getHintText() +
+                            " | Text: " + node.getText() +
+                            " | ID: " + node.getViewIdResourceName());
+                }
 
-            // Agar data khali hai toh kuch na karein
-            if (savedName.isEmpty()) return;
+                // Saved data
+                SharedPreferences prefs = getSharedPreferences("PKData", Context.MODE_PRIVATE);
+                String name = prefs.getString("name", "");
+                String age = prefs.getString("age", "");
 
-            // Input fields dhoondhein aur fill karein
-            autoFillFields(root, savedName, savedAge);
-        }
-    }
-
-    private void autoFillFields(AccessibilityNodeInfo root, String name, String age) {
-        List<AccessibilityNodeInfo> editTexts = root.findAccessibilityNodeInfosByViewId("android:id/edit");
-        
-        if (editTexts != null && !editTexts.isEmpty()) {
-            // Pehla box Name, doosra Age (aapke app ka logic)
-            if (editTexts.size() >= 1) {
-                fillField(editTexts.get(0), name);
-            }
-            if (editTexts.size() >= 2) {
-                fillField(editTexts.get(1), age);
+                if (!name.isEmpty() && nodes.size() >= 1) {
+                    fillField(nodes.get(0), name);
+                }
+                if (!age.isEmpty() && nodes.size() >= 2) {
+                    fillField(nodes.get(1), age);
+                }
             }
         }
     }
 
     private void fillField(AccessibilityNodeInfo node, String value) {
         if (node == null || value.isEmpty()) return;
-        
-        // Text daalne ke liye ACTION_SET_TEXT action use karein
-        android.os.Bundle arguments = new android.os.Bundle();
-        arguments.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value);
-        node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments);
+        android.os.Bundle args = new android.os.Bundle();
+        args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value);
+        node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args);
     }
 
     @Override
-    public void onInterrupt() {
-        // Kuch nahi
-    }
+    public void onInterrupt() {}
 }

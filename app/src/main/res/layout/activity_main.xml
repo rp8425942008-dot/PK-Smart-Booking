@@ -60,7 +60,7 @@
             android:id="@+id/etFrom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="From Station (e.g. JNU)"/>
+            android:hint="From Station (Short Name e.g. bsb)"/>
 
         <TextView
             android:id="@+id/tvFromSuggestion"
@@ -68,13 +68,15 @@
             android:layout_height="wrap_content"
             android:text=""
             android:textColor="#6200EE"
-            android:padding="4dp"/>
+            android:textStyle="bold"
+            android:padding="6dp"
+            android:background="#F5F5F5"/>
 
         <EditText
             android:id="@+id/etTo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="To Station (e.g. LTT)"/>
+            android:hint="To Station (Short Name e.g. nadl)"/>
 
         <TextView
             android:id="@+id/tvToSuggestion"
@@ -82,7 +84,9 @@
             android:layout_height="wrap_content"
             android:text=""
             android:textColor="#6200EE"
-            android:padding="4dp"/>
+            android:textStyle="bold"
+            android:padding="6dp"
+            android:background="#F5F5F5"/>
 
         <Button
             android:id="@+id/btnPickDate"
@@ -106,13 +110,12 @@
             android:text="Search Trains"
             android:layout_marginTop="4dp"/>
 
-        <TextView
-            android:id="@+id/tvTrainList"
+        <!-- Train List Container (dynamic buttons) -->
+        <LinearLayout
+            android:id="@+id/llTrainList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Train list yahan dikhegi..."
-            android:padding="8dp"
-            android:background="#F0F0F0"
+            android:orientation="vertical"
             android:layout_marginTop="4dp"/>
 
         <EditText

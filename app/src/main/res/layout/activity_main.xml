@@ -17,6 +17,18 @@
             android:textStyle="bold"
             android:layout_marginBottom="12dp"/>
 
+        <!-- Multiple Account Dropdown -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Select IRCTC Account"
+            android:textStyle="bold"/>
+
+        <Spinner
+            android:id="@+id/spinnerAccounts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
         <EditText
             android:id="@+id/etUserId"
             android:layout_width="match_parent"
@@ -29,6 +41,13 @@
             android:layout_height="wrap_content"
             android:hint="IRCTC Password"
             android:inputType="textPassword" />
+
+        <Button
+            android:id="@+id/btnSaveAccount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Save This Account"
+            android:layout_marginTop="4dp"/>
 
         <TextView
             android:layout_width="wrap_content"
@@ -43,11 +62,42 @@
             android:layout_height="wrap_content"
             android:hint="From Station (e.g. JNU)"/>
 
+        <TextView
+            android:id="@+id/tvFromSuggestion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#6200EE"
+            android:padding="4dp"/>
+
         <EditText
             android:id="@+id/etTo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="To Station (e.g. LTT)"/>
+
+        <TextView
+            android:id="@+id/tvToSuggestion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#6200EE"
+            android:padding="4dp"/>
+
+        <Button
+            android:id="@+id/btnPickDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Select Journey Date"
+            android:layout_marginTop="4dp"/>
+
+        <TextView
+            android:id="@+id/tvDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="No date selected"
+            android:textSize="16sp"
+            android:padding="8dp"/>
 
         <Button
             android:id="@+id/btnSearchTrains"
@@ -71,21 +121,6 @@
             android:layout_height="wrap_content"
             android:hint="Enter/Select Train Number"
             android:layout_marginTop="4dp"/>
-
-        <Button
-            android:id="@+id/btnPickDate"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Select Journey Date"
-            android:layout_marginTop="8dp"/>
-
-        <TextView
-            android:id="@+id/tvDate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="No date selected"
-            android:textSize="16sp"
-            android:padding="8dp"/>
 
         <TextView
             android:layout_width="wrap_content"
@@ -119,62 +154,10 @@
             android:layout_marginTop="12dp"/>
 
         <LinearLayout
+            android:id="@+id/llPassengers"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="4dp">
-
-            <EditText
-                android:id="@+id/etName1"
-                android:layout_width="0dp"
-                android:layout_weight="1.2"
-                android:layout_height="wrap_content"
-                android:hint="Name"/>
-
-            <EditText
-                android:id="@+id/etAge1"
-                android:layout_width="0dp"
-                android:layout_weight="0.6"
-                android:layout_height="wrap_content"
-                android:hint="Age"
-                android:inputType="number"/>
-
-            <EditText
-                android:id="@+id/etGender1"
-                android:layout_width="0dp"
-                android:layout_weight="0.6"
-                android:layout_height="wrap_content"
-                android:hint="M/F"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="4dp">
-
-            <EditText
-                android:id="@+id/etName2"
-                android:layout_width="0dp"
-                android:layout_weight="1.2"
-                android:layout_height="wrap_content"
-                android:hint="Name"/>
-
-            <EditText
-                android:id="@+id/etAge2"
-                android:layout_width="0dp"
-                android:layout_weight="0.6"
-                android:layout_height="wrap_content"
-                android:hint="Age"
-                android:inputType="number"/>
-
-            <EditText
-                android:id="@+id/etGender2"
-                android:layout_width="0dp"
-                android:layout_weight="0.6"
-                android:layout_height="wrap_content"
-                android:hint="M/F"/>
-        </LinearLayout>
+            android:orientation="vertical"/>
 
         <Button
             android:id="@+id/btnAddPassenger"

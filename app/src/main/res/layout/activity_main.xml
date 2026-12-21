@@ -12,34 +12,12 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="PK Smart Booking"
-            android:textSize="24sp"
+            android:text="PK Smart Booking - Auto Tatkal"
+            android:textSize="22sp"
             android:textStyle="bold"
-            android:layout_marginBottom="16dp"/>
+            android:layout_marginBottom="12dp"/>
 
-        <Button
-            android:id="@+id/btnOpenIrctc"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Open IRCTC Rail Connect"
-            android:layout_marginBottom="8dp"/>
-
-        <Button
-            android:id="@+id/btnOpenEdge"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Open Edge Browser"
-            android:layout_marginBottom="16dp"/>
-
-        <!-- IRCTC Login Section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="IRCTC Account Details"
-            android:textStyle="bold"
-            android:textSize="18sp"
-            android:layout_marginTop="8dp"/>
-
+        <!-- Login Section -->
         <EditText
             android:id="@+id/etUserId"
             android:layout_width="match_parent"
@@ -53,34 +31,119 @@
             android:hint="IRCTC Password"
             android:inputType="textPassword" />
 
-        <!-- Passenger Section -->
+        <!-- Journey Details -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Passenger Details"
+            android:text="Journey Details"
             android:textStyle="bold"
-            android:textSize="18sp"
-            android:layout_marginTop="16dp"/>
+            android:layout_marginTop="8dp"/>
 
         <EditText
-            android:id="@+id/etName"
+            android:id="@+id/etFrom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Passenger Name" />
+            android:hint="From Station (e.g. BURHANPUR)"/>
 
         <EditText
-            android:id="@+id/etAge"
+            android:id="@+id/etTo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="To Station (e.g. NASHIK ROAD)"/>
+
+        <EditText
+            android:id="@+id/etDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Journey Date (DD-MM-YYYY)"/>
+
+        <EditText
+            android:id="@+id/etTrainNo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Train Number (e.g. 12137)"/>
+
+        <EditText
+            android:id="@+id/etQuota"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Quota (TATKAL / GENERAL)"/>
+
+        <EditText
+            android:id="@+id/etClass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Class (SL / 3A / 2A)"/>
+
+        <!-- Passenger 1 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Passenger 1"
+            android:textStyle="bold"
+            android:layout_marginTop="8dp"/>
+
+        <EditText
+            android:id="@+id/etName1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Passenger 1 Name"/>
+
+        <EditText
+            android:id="@+id/etAge1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Age"
-            android:inputType="number" />
+            android:inputType="number"/>
 
+        <EditText
+            android:id="@+id/etGender1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Gender (M/F)"/>
+
+        <!-- Passenger 2 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Passenger 2"
+            android:textStyle="bold"
+            android:layout_marginTop="8dp"/>
+
+        <EditText
+            android:id="@+id/etName2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Passenger 2 Name"/>
+
+        <EditText
+            android:id="@+id/etAge2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Age"
+            android:inputType="number"/>
+
+        <EditText
+            android:id="@+id/etGender2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Gender (M/F)"/>
+
+        <!-- Action Buttons -->
         <Button
-            android:id="@+id/btnSave"
+            android:id="@+id/btnSaveDetails"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Save All Details"
             android:layout_marginTop="16dp"/>
+
+        <Button
+            android:id="@+id/btnStartAutoBook"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Start Auto Booking"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#4CAF50"/>
 
     </LinearLayout>
 </ScrollView>

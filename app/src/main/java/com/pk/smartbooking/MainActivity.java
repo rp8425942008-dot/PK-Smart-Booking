@@ -353,3 +353,78 @@ private void initStationData() {
     stationMap.put("dbrg", "DIBRUGARH (DBRG)");
     stationMap.put("scl", "SILCHAR (SCL)");
 }
+    private void loadAccountsSpinner() {
+        SharedPreferences prefs = getSharedPreferences("PKAccounts", MODE_PRIVATE);
+        String accounts = prefs.getString("accounts", "");
+        List<String> accountList = new ArrayList<>();
+        accountList.add("-- Select Account --");
+        if (!accounts.isEmpty()) {
+            for (String a : accounts.split(";")) {
+                accountList.add(a);
+            }
+        }
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, accountList);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerAccounts.setAdapter(adapter);
+    }
+
+    private void addPassengerRow(String name, String age, String gender) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        EditText etName = new EditText(this);
+        etName.setHint("Name");
+        etName.setText(name);
+        etName.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.2f));
+
+        EditText etAge = new EditText(this);
+        etAge.setHint("Age");
+        etAge.setText(age);
+        etAge.setInputType(InputType.TYPE_CLASS_NUMBER);
+        etAge.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.6f));
+
+        EditText etGender = new EditText(this);
+        etGender.setHint("M/F");
+        etGender.setText(gender);
+        etGender.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.6f));
+
+        row.addView(etName);
+        row.addView(etAge);
+        row.addView(etGender);
+
+        llPassengers.addView(row);
+        passengerRows.add(row);
+    }
+
+    private void saveAllDetails() {
+        SharedPreferences.Editor editor = getSharedPreferences("PKData", MODE_PRIVATE).edit();
+        editor.putString("userId", etUserId.getText().toString());
+        editor.putString("password", etPassword.getText().toString());
+        editor.putString("from", etFrom.getText().toString());
+        editor.putString("to", etTo.getText().toString());
+        editor.putString("trainNo", etTrainNo.getText().toString());
+        editor.putString("quota", spinnerQuota.getSelectedItem().toString());
+        editor.putString("class", spinnerClass.getSelectedItem().toString());
+        editor.putString("date", tvDate.getText().toString());
+
+        int selectedPaymentId = rgPayment.getCheckedRadioButtonId();
+        RadioButton rb = findViewById(selectedPaymentId);
+        editor.putString("paymentMethod", rb != null ? rb.getText().toString() : "PhonePe/UPI QR");
+
+        for (int i = 0; i < passengerRows.size(); i++) {
+            LinearLayout row = passengerRows.get(i);
+            EditText etName = (EditText) row.getChildAt(0);
+            EditText etAge = (EditText) row.getChildAt(1);
+            EditText etGender = (EditText) row.getChildAt(2);
+
+            editor.putString("name" + (i + 1), etName.getText().toString());
+            editor.putString("age" + (i + 1), etAge.getText().toString());
+            editor.putString("gender" + (i + 1), etGender.getText().toString());
+        }
+        editor.apply();
+        Toast.makeText(this, "Saari Details Save Ho Gayi!", Toast.LENGTH_SHORT).show();
+    }
+}

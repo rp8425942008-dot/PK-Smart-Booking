@@ -64,12 +64,9 @@ public class MainActivity extends AppCompatActivity {
         btnSaveDetails = findViewById(R.id.btnSaveDetails);
         btnStartAutoBook = findViewById(R.id.btnStartAutoBook);
 
-        // 1. BADA STATION DATABASE (100+ Stations)
         initStationData();
-        // 2. ROUTE-WISE TRAIN DATA
         initTrainRoutes();
 
-        // Dropdowns
         String[] quotas = {"General", "Tatkal", "Premium Tatkal", "Ladies", "Senior Citizen"};
         ArrayAdapter<String> quotaAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, quotas);
         quotaAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -114,7 +111,6 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "Account Save Ho Gaya!", Toast.LENGTH_SHORT).show();
         });
 
-        // Station Auto-Suggest (From)
         etFrom.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -130,7 +126,6 @@ public class MainActivity extends AppCompatActivity {
             public void afterTextChanged(Editable s) {}
         });
 
-        // Station Auto-Suggest (To)
         etTo.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -164,7 +159,6 @@ public class MainActivity extends AppCompatActivity {
             dpd.show();
         });
 
-        // Search Trains -> Route-specific list
         btnSearchTrains.setOnClickListener(v -> {
             String from = etFrom.getText().toString().trim().toUpperCase();
             String to = etTo.getText().toString().trim().toUpperCase();
@@ -180,7 +174,6 @@ public class MainActivity extends AppCompatActivity {
 
             List<String> trains = routeTrains.get(key);
             if (trains == null || trains.isEmpty()) {
-                // Agar specific route nahi mila, toh default popular trains dikhayein
                 trains = new ArrayList<>();
                 trains.add("12951 - Mumbai Rajdhani");
                 trains.add("12002 - Bhopal Shatabdi");
@@ -234,7 +227,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void initStationData() {
-        // 100+ Major Indian Railway Stations
         stationMap.put("ndls", "NEW DELHI (NDLS)");
         stationMap.put("nzm", "H NIZAMUDDIN (NZM)");
         stationMap.put("anvt", "ANAND VIHAR TERMINAL (ANVT)");
@@ -254,20 +246,17 @@ public class MainActivity extends AppCompatActivity {
         stationMap.put("rkmp", "RANI KAMLAPATI (RKMP)");
         stationMap.put("jhs", "JHANSI JN (JHS)");
         stationMap.put("gwl", "GWALIOR (GWL)");
-        stationMap.put("agra", "AGRA CANTT (AGC)");
         stationMap.put("agc", "AGRA CANTT (AGC)");
-        stationMap.put("kanpur", "KANPUR CENTRAL (CNB)");
         stationMap.put("cnb", "KANPUR CENTRAL (CNB)");
         stationMap.put("lko", "LUCKNOW (LKO)");
-        stationMap.put("ljN", "LUCKNOW JN (LJN)");
-        stationMap.put("prayag", "PRAYAGRAJ JN (PRYJ)");
+        stationMap.put("ljn", "LUCKNOW JN (LJN)");
         stationMap.put("pryj", "PRAYAGRAJ JN (PRYJ)");
         stationMap.put("pnbe", "PATNA JN (PNBE)");
         stationMap.put("rjpb", "RAJENDRA NAGAR (RJPB)");
         stationMap.put("ghy", "GUWAHATI (GHY)");
         stationMap.put("kyq", "KAMAKHYA (KYQ)");
         stationMap.put("hwh", "HOWRAH JN (HWH)");
-        stationMap.put("sdaH", "SEALDAH (SDAH)");
+        stationMap.put("sdah", "SEALDAH (SDAH)");
         stationMap.put("koaa", "KOLKATA (KOAA)");
         stationMap.put("mas", "MGR CHENNAI CENTRAL (MAS)");
         stationMap.put("sbc", "KSR BENGALURU (SBC)");
@@ -275,109 +264,58 @@ public class MainActivity extends AppCompatActivity {
         stationMap.put("sc", "SECUNDERABAD JN (SC)");
         stationMap.put("hyb", "HYDERABAD DECCAN (HYB)");
         stationMap.put("pune", "PUNE JN (PUNE)");
-        stationMap.put("surat", "SURAT (ST)");
-        stationMap.put("vadodara", "VADODARA JN (BRC)");
-        stationMap.put("brc", "VADODARA JN (BRC)");
         stationMap.put("st", "SURAT (ST)");
+        stationMap.put("brc", "VADODARA JN (BRC)");
         stationMap.put("rtm", "RATLAM JN (RTM)");
-        stationMap.put("indore", "INDORE JN (INDB)");
         stationMap.put("indb", "INDORE JN (INDB)");
-        stationMap.put("jabalpur", "JABALPUR (JBP)");
         stationMap.put("jbp", "JABALPUR (JBP)");
-        stationMap.put("nagpur", "NAGPUR (NGP)");
         stationMap.put("ngp", "NAGPUR (NGP)");
-        stationMap.put("raipur", "RAIPUR JN (R)");
         stationMap.put("r", "RAIPUR JN (R)");
-        stationMap.put("bilaspur", "BILASPUR JN (BSP)");
         stationMap.put("bsp", "BILASPUR JN (BSP)");
-        stationMap.put("ranchi", "RANCHI (RNC)");
         stationMap.put("rnc", "RANCHI (RNC)");
         stationMap.put("tata", "TATANAGAR JN (TATA)");
-        stationMap.put("tata", "TATANAGAR JN (TATA)");
-        stationMap.put("dhanbad", "DHANBAD JN (DHN)");
         stationMap.put("dhn", "DHANBAD JN (DHN)");
-        stationMap.put("asansol", "ASANSOL JN (ASN)");
         stationMap.put("asn", "ASANSOL JN (ASN)");
-        stationMap.put("durgapur", "DURGAPUR (DGR)");
         stationMap.put("dgr", "DURGAPUR (DGR)");
-        stationMap.put("malda", "MALDA TOWN (MLDT)");
-        stationMap.put("mltd", "MALDA TOWN (MLDT)");
-        stationMap.put("siliguri", "NEW JALPAIGURI (NJP)");
+        stationMap.put("mldt", "MALDA TOWN (MLDT)");
         stationMap.put("njp", "NEW JALPAIGURI (NJP)");
         stationMap.put("kota", "KOTA JN (KOTA)");
-        stationMap.put("kota", "KOTA JN (KOTA)");
-        stationMap.put("jaipur", "JAIPUR (JP)");
         stationMap.put("jp", "JAIPUR (JP)");
-        stationMap.put("jodhpur", "JODHPUR JN (JU)");
         stationMap.put("ju", "JODHPUR JN (JU)");
-        stationMap.put("udaipur", "UDAIPUR CITY (UDZ)");
         stationMap.put("udz", "UDAIPUR CITY (UDZ)");
-        stationMap.put("ajmer", "AJMER JN (AII)");
         stationMap.put("aii", "AJMER JN (AII)");
-        stationMap.put("mathura", "MATHURA JN (MTJ)");
         stationMap.put("mtj", "MATHURA JN (MTJ)");
-        stationMap.put("aligarh", "ALIGARH JN (ALJN)");
         stationMap.put("aljn", "ALIGARH JN (ALJN)");
-        stationMap.put("moradabad", "MORADABAD (MB)");
         stationMap.put("mb", "MORADABAD (MB)");
-        stationMap.put("bareilly", "BAREILLY (BE)");
         stationMap.put("be", "BAREILLY (BE)");
-        stationMap.put("gorakhpur", "GORAKHPUR JN (GKP)");
         stationMap.put("gkp", "GORAKHPUR JN (GKP)");
-        stationMap.put("dehradun", "DEHRADUN (DDN)");
         stationMap.put("ddn", "DEHRADUN (DDN)");
-        stationMap.put("haridwar", "HARIDWAR JN (HW)");
         stationMap.put("hw", "HARIDWAR JN (HW)");
-        stationMap.put("amritsar", "AMRITSAR JN (ASR)");
         stationMap.put("asr", "AMRITSAR JN (ASR)");
-        stationMap.put("jammu", "JAMMU TAWI (JAT)");
         stationMap.put("jat", "JAMMU TAWI (JAT)");
-        stationMap.put("chandigarh", "CHANDIGARH (CDG)");
         stationMap.put("cdg", "CHANDIGARH (CDG)");
-        stationMap.put("ludhiana", "LUDHIANA JN (LDH)");
         stationMap.put("ldh", "LUDHIANA JN (LDH)");
-        stationMap.put("bathinda", "BATHINDA JN (BTI)");
         stationMap.put("bti", "BATHINDA JN (BTI)");
-        stationMap.put("ahmedabad", "AHMEDABAD JN (ADI)");
-        stationMap.put("rajkot", "RAJKOT JN (RJT)");
         stationMap.put("rjt", "RAJKOT JN (RJT)");
-        stationMap.put("bhavnagar", "BHAVNAGAR TERMINUS (BVC)");
         stationMap.put("bvc", "BHAVNAGAR TERMINUS (BVC)");
-        stationMap.put("jamnagar", "JAMNAGAR (JAM)");
         stationMap.put("jam", "JAMNAGAR (JAM)");
-        stationMap.put("gandhidham", "GANDHIDHAM JN (GIMB)");
         stationMap.put("gimb", "GANDHIDHAM JN (GIMB)");
-        stationMap.put("goa", "MADGAON (MAO)");
         stationMap.put("mao", "MADGAON (MAO)");
-        stationMap.put("mangalore", "MANGALURU CNTL (MAQ)");
         stationMap.put("maq", "MANGALURU CNTL (MAQ)");
-        stationMap.put("kochi", "ERNAKULAM JN (ERS)");
         stationMap.put("ers", "ERNAKULAM JN (ERS)");
-        stationMap.put("trivandrum", "THIRUVANANTHAPURAM (TVC)");
         stationMap.put("tvc", "THIRUVANANTHAPURAM (TVC)");
-        stationMap.put("coimbatore", "COIMBATORE JN (CBE)");
         stationMap.put("cbe", "COIMBATORE JN (CBE)");
-        stationMap.put("madurai", "MADURAI JN (MDU)");
         stationMap.put("mdu", "MADURAI JN (MDU)");
-        stationMap.put("visakhapatnam", "VISAKHAPATNAM (VSKP)");
         stationMap.put("vskp", "VISAKHAPATNAM (VSKP)");
-        stationMap.put("vijayawada", "VIJAYAWADA JN (BZA)");
         stationMap.put("bza", "VIJAYAWADA JN (BZA)");
-        stationMap.put("bhubaneswar", "BHUBANESWAR (BBS)");
         stationMap.put("bbs", "BHUBANESWAR (BBS)");
         stationMap.put("puri", "PURI (PURI)");
-        stationMap.put("puri", "PURI (PURI)");
-        stationMap.put("cuttack", "CUTTACK (CTC)");
         stationMap.put("ctc", "CUTTACK (CTC)");
-        stationMap.put("guwahati", "GUWAHATI (GHY)");
-        stationMap.put("dibrugarh", "DIBRUGARH (DBRG)");
         stationMap.put("dbrg", "DIBRUGARH (DBRG)");
-        stationMap.put("silchar", "SILCHAR (SCL)");
         stationMap.put("scl", "SILCHAR (SCL)");
     }
 
     private void initTrainRoutes() {
-        // ADI (Ahmedabad) -> NDLS (New Delhi)
         List<String> adiNdls = new ArrayList<>();
         adiNdls.add("12957 - Swarna Jayanti Rajdhani");
         adiNdls.add("12009 - Shatabdi Express");
@@ -386,7 +324,6 @@ public class MainActivity extends AppCompatActivity {
         adiNdls.add("12917 - Gujarat Sampark Kranti");
         routeTrains.put("ADI-NDLS", adiNdls);
 
-        // NDLS -> ADI
         List<String> ndlsAdi = new ArrayList<>();
         ndlsAdi.add("12958 - Swarna Jayanti Rajdhani");
         ndlsAdi.add("12010 - Shatabdi Express");
@@ -395,7 +332,6 @@ public class MainActivity extends AppCompatActivity {
         ndlsAdi.add("12918 - Gujarat Sampark Kranti");
         routeTrains.put("NDLS-ADI", ndlsAdi);
 
-        // BSB -> NDLS
         List<String> bsbNdls = new ArrayList<>();
         bsbNdls.add("12559 - Shiv Ganga Express");
         bsbNdls.add("22435 - Vande Bharat Exp");
@@ -403,7 +339,6 @@ public class MainActivity extends AppCompatActivity {
         bsbNdls.add("12561 - Swatantrata Senani Exp");
         routeTrains.put("BSB-NDLS", bsbNdls);
 
-        // LTT -> NDLS
         List<String> lttNdls = new ArrayList<>();
         lttNdls.add("12137 - Punjab Mail");
         lttNdls.add("12951 - Mumbai Rajdhani");
@@ -421,4 +356,68 @@ public class MainActivity extends AppCompatActivity {
                 accountList.add(a);
             }
         }
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_ite
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, accountList);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerAccounts.setAdapter(adapter);
+    }
+
+    private void addPassengerRow(String name, String age, String gender) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        EditText etName = new EditText(this);
+        etName.setHint("Name");
+        etName.setText(name);
+        etName.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.2f));
+
+        EditText etAge = new EditText(this);
+        etAge.setHint("Age");
+        etAge.setText(age);
+        etAge.setInputType(InputType.TYPE_CLASS_NUMBER);
+        etAge.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.6f));
+
+        EditText etGender = new EditText(this);
+        etGender.setHint("M/F");
+        etGender.setText(gender);
+        etGender.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.6f));
+
+        row.addView(etName);
+        row.addView(etAge);
+        row.addView(etGender);
+
+        llPassengers.addView(row);
+        passengerRows.add(row);
+    }
+
+    private void saveAllDetails() {
+        SharedPreferences.Editor editor = getSharedPreferences("PKData", MODE_PRIVATE).edit();
+        editor.putString("userId", etUserId.getText().toString());
+        editor.putString("password", etPassword.getText().toString());
+        editor.putString("from", etFrom.getText().toString());
+        editor.putString("to", etTo.getText().toString());
+        editor.putString("trainNo", etTrainNo.getText().toString());
+        editor.putString("quota", spinnerQuota.getSelectedItem().toString());
+        editor.putString("class", spinnerClass.getSelectedItem().toString());
+        editor.putString("date", tvDate.getText().toString());
+
+        int selectedPaymentId = rgPayment.getCheckedRadioButtonId();
+        RadioButton rb = findViewById(selectedPaymentId);
+        editor.putString("paymentMethod", rb != null ? rb.getText().toString() : "PhonePe/UPI QR");
+
+        for (int i = 0; i < passengerRows.size(); i++) {
+            LinearLayout row = passengerRows.get(i);
+            EditText etName = (EditText) row.getChildAt(0);
+            EditText etAge = (EditText) row.getChildAt(1);
+            EditText etGender = (EditText) row.getChildAt(2);
+
+            editor.putString("name" + (i + 1), etName.getText().toString());
+            editor.putString("age" + (i + 1), etAge.getText().toString());
+            editor.putString("gender" + (i + 1), etGender.getText().toString());
+        }
+        editor.apply();
+        Toast.makeText(this, "Saari Details Save Ho Gayi!", Toast.LENGTH_SHORT).show();
+    }
+}

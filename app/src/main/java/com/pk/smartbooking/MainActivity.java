@@ -255,22 +255,10 @@ btnPickDate.setOnClickListener(v -> {
 
     btnStartAutoBook.setOnClickListener(v -> {
     saveAllDetails();
-    
-    // Phone mein IRCTC app dhoondhein (naam se)
-    Intent intent = null;
-    android.content.pm.PackageManager pm = getPackageManager();
-    List<android.content.pm.ResolveInfo> activities = pm.queryIntentActivities(
-            new Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER), 0);
-    
-    for (android.content.pm.ResolveInfo ri : activities) {
-        String pkg = ri.activityInfo.packageName.toLowerCase();
-        String appName = ri.loadLabel(pm).toString().toLowerCase();
-        if (pkg.contains("cris") || pkg.contains("irctc") || appName.contains("irctc") || appName.contains("rail connect")) {
-            intent = pm.getLaunchIntentForPackage(ri.activityInfo.packageName);
-            break;
-        }
-    }
-    
+    Toast.makeText(MainActivity.this, "Browser mein IRCTC khul raha hai...", Toast.LENGTH_LONG).show();
+    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.irctc.co.in/nget/train-search"));
+    startActivity(intent);
+});
     if (intent != null) {
         startActivity(intent);
     } else {

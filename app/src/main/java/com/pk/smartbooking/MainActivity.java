@@ -117,3 +117,50 @@ protected void onCreate(Bundle savedInstanceState) {
         loadAccountsSpinner();
         Toast.makeText(this, "Account Save Ho Gaya!", Toast.LENGTH_SHORT).show();
     });
+etFrom.addTextChangedListener(new TextWatcher() {
+    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+    public void onTextChanged(CharSequence s, int start, int before, int count) {
+        String input = s.toString().toLowerCase().trim();
+        if (stationMap.containsKey(input)) {
+            String fullName = stationMap.get(input);
+            tvFromSuggestion.setText(fullName);
+            tvFromSuggestion.setOnClickListener(v -> etFrom.setText(fullName));
+        } else {
+            tvFromSuggestion.setText("");
+        }
+    }
+    public void afterTextChanged(Editable s) {}
+});
+
+etTo.addTextChangedListener(new TextWatcher() {
+    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+    public void onTextChanged(CharSequence s, int start, int before, int count) {
+        String input = s.toString().toLowerCase().trim();
+        if (stationMap.containsKey(input)) {
+            String fullName = stationMap.get(input);
+            tvToSuggestion.setText(fullName);
+            tvToSuggestion.setOnClickListener(v -> etTo.setText(fullName));
+        } else {
+            tvToSuggestion.setText("");
+        }
+    }
+    public void afterTextChanged(Editable s) {}
+});
+
+SharedPreferences prefs = getSharedPreferences("PKData", MODE_PRIVATE);
+etFrom.setText(prefs.getString("from", ""));
+etTo.setText(prefs.getString("to", ""));
+etTrainNo.setText(prefs.getString("trainNo", ""));
+tvDate.setText(prefs.getString("date", "No date selected"));
+
+addPassengerRow(prefs.getString("name1", ""), prefs.getString("age1", ""), prefs.getString("gender1", ""));
+addPassengerRow(prefs.getString("name2", ""), prefs.getString("age2", ""), prefs.getString("gender2", ""));
+
+btnPickDate.setOnClickListener(v -> {
+    Calendar c = Calendar.getInstance();
+    DatePickerDialog dpd = new DatePickerDialog(MainActivity.this, (view, year, month, dayOfMonth) -> {
+        String dateStr = String.format("%02d/%02d/%04d", dayOfMonth, month + 1, year);
+        tvDate.setText(dateStr);
+    }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
+    dpd.show();
+});

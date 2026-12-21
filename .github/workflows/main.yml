@@ -25,6 +25,8 @@ jobs:
 
       - name: Build Debug APK
         run: gradle assembleDebug
+        env:
+          IRCTC_API_KEY: ${{ secrets.IRCTC_API_KEY }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

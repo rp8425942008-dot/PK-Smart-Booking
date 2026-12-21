@@ -41,8 +41,16 @@
             android:layout_height="wrap_content"
             android:hint="IRCTC Password"
             android:inputType="textPassword" />
-
-        <Button
+        
+       <EditText
+            android:id="@+id/etMpin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="IRCTC MPIN (4 digit)"
+            android:inputType="numberPassword"
+            android:maxLength="4" />
+        
+       <Button
             android:id="@+id/btnSaveAccount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

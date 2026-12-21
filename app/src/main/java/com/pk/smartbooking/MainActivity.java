@@ -53,6 +53,7 @@ protected void onCreate(Bundle savedInstanceState) {
 
     etUserId = findViewById(R.id.etUserId);
     etPassword = findViewById(R.id.etPassword);
+    etMpin = findViewById(R.id.etMpin);
     etFrom = findViewById(R.id.etFrom);
     etTo = findViewById(R.id.etTo);
     etTrainNo = findViewById(R.id.etTrainNo);
@@ -94,6 +95,9 @@ protected void onCreate(Bundle savedInstanceState) {
                 String[] parts = selectedAccount.split("\\|");
                 etUserId.setText(parts[0].trim());
                 etPassword.setText(parts[1].trim());
+           if (parts.length > 2) {
+                etMpin.setText(parts[2].trim());
+                }
             }
         }
         @Override
@@ -103,13 +107,14 @@ protected void onCreate(Bundle savedInstanceState) {
     btnSaveAccount.setOnClickListener(v -> {
         String uid = etUserId.getText().toString().trim();
         String pass = etPassword.getText().toString().trim();
+        String mpin = etMpin.getText().toString().trim();
         if (uid.isEmpty() || pass.isEmpty()) {
             Toast.makeText(this, "User ID aur Password daaliye", Toast.LENGTH_SHORT).show();
             return;
         }
         SharedPreferences prefs = getSharedPreferences("PKAccounts", MODE_PRIVATE);
         String accounts = prefs.getString("accounts", "");
-        String newEntry = uid + "|" + pass;
+        String newEntry = uid + "|" + pass + "|" + mpin;
         if (!accounts.contains(newEntry)) {
             accounts = accounts.isEmpty() ? newEntry : accounts + ";" + newEntry;
             prefs.edit().putString("accounts", accounts).apply();
@@ -148,6 +153,9 @@ etTo.addTextChangedListener(new TextWatcher() {
 });
 
 SharedPreferences prefs = getSharedPreferences("PKData", MODE_PRIVATE);
+etUserId.setText(prefs.getString("userId", ""));
+etPassword.setText(prefs.getString("password", ""));
+etMpin.setText(prefs.getString("mpin", ""));
 etFrom.setText(prefs.getString("from", ""));
 etTo.setText(prefs.getString("to", ""));
 etTrainNo.setText(prefs.getString("trainNo", ""));
@@ -407,6 +415,7 @@ private void initStationData() {
         SharedPreferences.Editor editor = getSharedPreferences("PKData", MODE_PRIVATE).edit();
         editor.putString("userId", etUserId.getText().toString());
         editor.putString("password", etPassword.getText().toString());
+        editor.putString("mpin", etMpin.getText().toString());
         editor.putString("from", etFrom.getText().toString());
         editor.putString("to", etTo.getText().toString());
         editor.putString("trainNo", etTrainNo.getText().toString());

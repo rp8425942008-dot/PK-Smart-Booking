@@ -255,10 +255,22 @@ btnPickDate.setOnClickListener(v -> {
 
     btnStartAutoBook.setOnClickListener(v -> {
     saveAllDetails();
-    Intent intent = getPackageManager().getLaunchIntentForPackage("cris.org.in.prs.ima");
-    if (intent == null) {
-        intent = getPackageManager().getLaunchIntentForPackage("cris.org.in.prs.ima_2");
+    
+    // Phone mein IRCTC app dhoondhein (naam se)
+    Intent intent = null;
+    android.content.pm.PackageManager pm = getPackageManager();
+    List<android.content.pm.ResolveInfo> activities = pm.queryIntentActivities(
+            new Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER), 0);
+    
+    for (android.content.pm.ResolveInfo ri : activities) {
+        String pkg = ri.activityInfo.packageName.toLowerCase();
+        String appName = ri.loadLabel(pm).toString().toLowerCase();
+        if (pkg.contains("cris") || pkg.contains("irctc") || appName.contains("irctc") || appName.contains("rail connect")) {
+            intent = pm.getLaunchIntentForPackage(ri.activityInfo.packageName);
+            break;
+        }
     }
+    
     if (intent != null) {
         startActivity(intent);
     } else {

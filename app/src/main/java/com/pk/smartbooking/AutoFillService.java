@@ -6,9 +6,12 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.Toast;
 import java.util.List;
 
 public class AutoFillService extends AccessibilityService {
+
+    private long lastToastTime = 0;
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -20,50 +23,51 @@ public class AutoFillService extends AccessibilityService {
             AccessibilityNodeInfo root = getRootInActiveWindow();
             if (root == null) return;
 
+            // Sirf IRCTC app ya browser ke liye check karein
+            CharSequence pkg = event.getPackageName();
+            if (pkg == null) return;
+            String packageName = pkg.toString();
+
+            if (!packageName.contains("cris") && 
+                !packageName.contains("irctc") && 
+                !packageName.contains("chrome") && 
+                !packageName.contains("microsoft")) {
+                return;
+            }
+
             SharedPreferences prefs = getSharedPreferences("PKData", Context.MODE_PRIVATE);
             String userId = prefs.getString("userId", "");
             String password = prefs.getString("password", "");
-            String from = prefs.getString("from", "");
-            String to = prefs.getString("to", "");
-            String trainNo = prefs.getString("trainNo", "");
             String name1 = prefs.getString("name1", "");
             String age1 = prefs.getString("age1", "");
-            String gender1 = prefs.getString("gender1", "");
-            String name2 = prefs.getString("name2", "");
-            String age2 = prefs.getString("age2", "");
-            String gender2 = prefs.getString("gender2", "");
 
+            // Saare edit boxes dhoondhein
             List<AccessibilityNodeInfo> editBoxes = root.findAccessibilityNodeInfosByViewId("android:id/edit");
 
             if (editBoxes != null && !editBoxes.isEmpty()) {
                 for (AccessibilityNodeInfo box : editBoxes) {
                     CharSequence hint = box.getHintText();
+                    String id = box.getViewIdResourceName();
+
+                    // Debug: Screen par dikhayein ki kaunsa box mila (5 second mein ek baar)
+                    long now = System.currentTimeMillis();
+                    if (now - lastToastTime > 5000) {
+                        String debugMsg = "Box mila! Hint: " + hint + " | ID: " + id;
+                        Toast.makeText(this, debugMsg, Toast.LENGTH_LONG).show();
+                        lastToastTime = now;
+                    }
+
                     if (hint == null) continue;
                     String h = hint.toString().toLowerCase();
 
-                    // Login fields
                     if (h.contains("user") || h.contains("login")) {
                         fillField(box, userId);
                     } else if (h.contains("password")) {
                         fillField(box, password);
-                    }
-                    // Journey fields
-                    else if (h.contains("from") || h.contains("source")) {
-                        fillField(box, from);
-                    } else if (h.contains("to") || h.contains("destination")) {
-                        fillField(box, to);
-                    } else if (h.contains("date")) {
-                        fillField(box, prefs.getString("date", ""));
-                    } else if (h.contains("train")) {
-                        fillField(box, trainNo);
-                    }
-                    // Passenger fields
-                    else if (h.contains("name")) {
-                        fillField(box, name1); // Pehla naam
+                    } else if (h.contains("name")) {
+                        fillField(box, name1);
                     } else if (h.contains("age")) {
                         fillField(box, age1);
-                    } else if (h.contains("gender")) {
-                        fillField(box, gender1);
                     }
                 }
             }

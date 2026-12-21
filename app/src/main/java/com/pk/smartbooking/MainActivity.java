@@ -423,4 +423,11 @@ public class MainActivity extends AppCompatActivity {
         for (int i = 0; i < passengerRows.size(); i++) {
             LinearLayout row = passengerRows.get(i);
             EditText etName = (EditText) row.getChildAt(0);
-            Ed
+                        editor.putString("name" + (i + 1), etName.getText().toString());
+            editor.putString("age" + (i + 1), etAge.getText().toString());
+            editor.putString("gender" + (i + 1), etGender.getText().toString());
+        }
+        editor.apply();
+        Toast.makeText(this, "Saari Details Save Ho Gayi!", Toast.LENGTH_SHORT).show();
+    }
+}

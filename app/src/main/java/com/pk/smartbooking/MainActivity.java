@@ -111,7 +111,6 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "Account Save Ho Gaya!", Toast.LENGTH_SHORT).show();
         });
 
-        // From Station Auto-Suggest
         etFrom.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -127,7 +126,6 @@ public class MainActivity extends AppCompatActivity {
             public void afterTextChanged(Editable s) {}
         });
 
-        // To Station Auto-Suggest
         etTo.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -176,9 +174,8 @@ public class MainActivity extends AppCompatActivity {
 
             List<String> trains = routeTrains.get(key);
             if (trains == null || trains.isEmpty()) {
-                // Fallback: If route not mapped, show trains relevant to From station if available, else generic
                 trains = new ArrayList<>();
-                trains.add("11056 - Godan Express (LTT-GKP)");
+                trains.add("11056 - Godan Express");
                 trains.add("15017 - LTT Gorakhpur Exp");
                 trains.add("12165 - LTT RJPB Exp");
                 trains.add("12559 - Shiv Ganga Express");
@@ -228,14 +225,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void initStationData() {
-        // Corrected Station Codes
         stationMap.put("ndls", "NEW DELHI (NDLS)");
         stationMap.put("nzm", "H NIZAMUDDIN (NZM)");
         stationMap.put("anvt", "ANAND VIHAR TERMINAL (ANVT)");
         stationMap.put("dli", "DELHI (DLI)");
         stationMap.put("bsb", "VARANASI JN (BSB)");
-        stationMap.put("jnu", "JAUNPUR JN (JNU)");        // Corrected
-        stationMap.put("jop", "JAUNPUR CITY (JOP)");      // Corrected
+        stationMap.put("jnu", "JAUNPUR JN (JNU)");
+        stationMap.put("jop", "JAUNPUR CITY (JOP)");
         stationMap.put("ltt", "LOKMANYA TILAK TERMINUS (LTT)");
         stationMap.put("cstm", "CST MUMBAI (CSTM)");
         stationMap.put("csmt", "CST MUMBAI (CSMT)");
@@ -319,42 +315,27 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void initTrainRoutes() {
-        // ADI <-> NDLS
         List<String> adiNdls = new ArrayList<>();
         adiNdls.add("12957 - Swarna Jayanti Rajdhani");
         adiNdls.add("12009 - Shatabdi Express");
         adiNdls.add("12915 - Ashram Express");
-        adiNdls.add("12461 - Mandore Express");
-        adiNdls.add("12917 - Gujarat Sampark Kranti");
         routeTrains.put("ADI-NDLS", adiNdls);
         routeTrains.put("NDLS-ADI", adiNdls);
 
-        // BSB <-> NDLS
         List<String> bsbNdls = new ArrayList<>();
         bsbNdls.add("12559 - Shiv Ganga Express");
         bsbNdls.add("22435 - Vande Bharat Exp");
         bsbNdls.add("12230 - Lucknow Mail");
-        bsbNdls.add("12561 - Swatantrata Senani Exp");
         routeTrains.put("BSB-NDLS", bsbNdls);
         routeTrains.put("NDLS-BSB", bsbNdls);
 
-        // LTT <-> NDLS
-        List<String> lttNdls = new ArrayList<>();
-        lttNdls.add("12137 - Punjab Mail");
-        lttNdls.add("12951 - Mumbai Rajdhani");
-        lttNdls.add("12002 - Bhopal Shatabdi");
-        routeTrains.put("LTT-NDLS", lttNdls);
-        routeTrains.put("NDLS-LTT", lttNdls);
-
-        // JNU <-> LTT (Jaunpur to Mumbai LTT)
         List<String> jnuLtt = new ArrayList<>();
         jnuLtt.add("15017 - LTT Gorakhpur Exp");
         jnuLtt.add("12165 - LTT RJPB Exp");
         jnuLtt.add("11056 - Godan Express");
         routeTrains.put("JNU-LTT", jnuLtt);
         routeTrains.put("LTT-JNU", jnuLtt);
-        
-        // BSB <-> LTT
+
         List<String> bsbLtt = new ArrayList<>();
         bsbLtt.add("15017 - LTT Gorakhpur Exp");
         bsbLtt.add("12165 - LTT RJPB Exp");
@@ -431,4 +412,10 @@ public class MainActivity extends AppCompatActivity {
             EditText etGender = (EditText) row.getChildAt(2);
 
             editor.putString("name" + (i + 1), etName.getText().toString());
-            editor.putString("age" + (i + 1), etA
+            editor.putString("age" + (i + 1), etAge.getText().toString());
+            editor.putString("gender" + (i + 1), etGender.getText().toString());
+        }
+        editor.apply();
+        Toast.makeText(this, "Saari Details Save Ho Gayi!", Toast.LENGTH_SHORT).show();
+    }
+}

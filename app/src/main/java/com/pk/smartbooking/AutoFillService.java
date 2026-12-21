@@ -29,7 +29,6 @@ public class AutoFillService extends AccessibilityService {
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) return;
 
-        // Sirf IRCTC app ya browser ke liye
         CharSequence pkg = event.getPackageName();
         if (pkg == null) return;
         String packageName = pkg.toString();
@@ -44,6 +43,7 @@ public class AutoFillService extends AccessibilityService {
         SharedPreferences prefs = getSharedPreferences("PKData", Context.MODE_PRIVATE);
         String userId = prefs.getString("userId", "");
         String password = prefs.getString("password", "");
+        String mpin = prefs.getString("mpin", "");
         String from = prefs.getString("from", "");
         String to = prefs.getString("to", "");
         String name1 = prefs.getString("name1", "");
@@ -63,6 +63,8 @@ public class AutoFillService extends AccessibilityService {
 
                 if (h.contains("user") || id.contains("user") || h.contains("login")) {
                     fillField(box, userId);
+                } else if (h.contains("mpin") || h.contains("pin") || id.contains("mpin") || id.contains("pin")) {
+                    fillField(box, mpin);
                 } else if (h.contains("password") || id.contains("pass")) {
                     fillField(box, password);
                 } else if (h.contains("from") || id.contains("from")) {
@@ -77,6 +79,8 @@ public class AutoFillService extends AccessibilityService {
                     fillField(box, gender1);
                 } else if (i == 0 && !userId.isEmpty()) {
                     fillField(box, userId);
+                } else if (i == 1 && !mpin.isEmpty()) {
+                    fillField(box, mpin);
                 } else if (i == 1 && !password.isEmpty()) {
                     fillField(box, password);
                 }

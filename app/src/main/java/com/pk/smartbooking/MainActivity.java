@@ -28,10 +28,10 @@ import java.util.Map;
 public class MainActivity extends AppCompatActivity {
 
     EditText etUserId, etPassword, etFrom, etTo, etTrainNo;
-    TextView tvFromSuggestion, tvToSuggestion, tvTrainList, tvDate;
+    TextView tvFromSuggestion, tvToSuggestion, tvDate;
+    LinearLayout llTrainList, llPassengers;
     Spinner spinnerAccounts, spinnerQuota, spinnerClass;
     RadioGroup rgPayment;
-    LinearLayout llPassengers;
     Button btnSaveAccount, btnSearchTrains, btnPickDate, btnAddPassenger, btnSaveDetails, btnStartAutoBook;
 
     List<LinearLayout> passengerRows = new ArrayList<>();
@@ -49,13 +49,13 @@ public class MainActivity extends AppCompatActivity {
         etTrainNo = findViewById(R.id.etTrainNo);
         tvFromSuggestion = findViewById(R.id.tvFromSuggestion);
         tvToSuggestion = findViewById(R.id.tvToSuggestion);
-        tvTrainList = findViewById(R.id.tvTrainList);
         tvDate = findViewById(R.id.tvDate);
+        llTrainList = findViewById(R.id.llTrainList);
+        llPassengers = findViewById(R.id.llPassengers);
         spinnerAccounts = findViewById(R.id.spinnerAccounts);
         spinnerQuota = findViewById(R.id.spinnerQuota);
         spinnerClass = findViewById(R.id.spinnerClass);
         rgPayment = findViewById(R.id.rgPayment);
-        llPassengers = findViewById(R.id.llPassengers);
         btnSaveAccount = findViewById(R.id.btnSaveAccount);
         btnSearchTrains = findViewById(R.id.btnSearchTrains);
         btnPickDate = findViewById(R.id.btnPickDate);
@@ -63,12 +63,15 @@ public class MainActivity extends AppCompatActivity {
         btnSaveDetails = findViewById(R.id.btnSaveDetails);
         btnStartAutoBook = findViewById(R.id.btnStartAutoBook);
 
-        // Station Map (Shortcut -> Full Name)
+        // Station Map
         stationMap.put("jnu", "JAUNPUR CITY (JNU)");
         stationMap.put("ltt", "LOKMANYA TILAK TERMINUS (LTT)");
-        stationMap.put("cst", "CST MUMBAI (CSTM)");
+        stationMap.put("bsb", "VARANASI JN (BSB)");
+        stationMap.put("nadl", "NADIAD JN (ND)");
         stationMap.put("ndls", "NEW DELHI (NDLS)");
         stationMap.put("bpl", "BHOPAL (BPL)");
+        stationMap.put("cst", "CST MUMBAI (CSTM)");
+        stationMap.put("mao", "MADGAON (MAO)");
 
         // Dropdowns
         String[] quotas = {"General", "Tatkal", "Premium Tatkal", "Ladies", "Senior Citizen"};
@@ -81,10 +84,8 @@ public class MainActivity extends AppCompatActivity {
         classAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerClass.setAdapter(classAdapter);
 
-        // Multiple Account Dropdown load
         loadAccountsSpinner();
 
-        // Account Spinner select listener
         spinnerAccounts.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
@@ -99,7 +100,6 @@ public class MainActivity extends AppCompatActivity {
             public void onNothingSelected(android.widget.AdapterView<?> parent) {}
         });
 
-        // Save Account button
         btnSaveAccount.setOnClickListener(v -> {
             String uid = etUserId.getText().toString().trim();
             String pass = etPassword.getText().toString().trim();
@@ -124,7 +124,9 @@ public class MainActivity extends AppCompatActivity {
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 String input = s.toString().toLowerCase().trim();
                 if (stationMap.containsKey(input)) {
-                    tvFromSuggestion.setText("Full Name: " + stationMap.get(input));
+                    String fullName = stationMap.get(input);
+                    tvFromSuggestion.setText(fullName);
+                    tvFromSuggestion.setOnClickListener(v -> etFrom.setText(fullName));
                 } else {
                     tvFromSuggestion.setText("");
                 }
@@ -137,7 +139,9 @@ public class MainActivity extends AppCompatActivity {
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 String input = s.toString().toLowerCase().trim();
                 if (stationMap.containsKey(input)) {
-                    tvToSuggestion.setText("Full Name: " + stationMap.get(input));
+                    String fullName = stationMap.get(input);
+                    tvToSuggestion.setText(fullName);
+                    tvToSuggestion.setOnClickListener(v -> etTo.setText(fullName));
                 } else {
                     tvToSuggestion.setText("");
                 }
@@ -145,18 +149,15 @@ public class MainActivity extends AppCompatActivity {
             public void afterTextChanged(Editable s) {}
         });
 
-        // Load saved general data
         SharedPreferences prefs = getSharedPreferences("PKData", MODE_PRIVATE);
         etFrom.setText(prefs.getString("from", ""));
         etTo.setText(prefs.getString("to", ""));
         etTrainNo.setText(prefs.getString("trainNo", ""));
         tvDate.setText(prefs.getString("date", "No date selected"));
 
-        // Add default passengers
         addPassengerRow(prefs.getString("name1", ""), prefs.getString("age1", ""), prefs.getString("gender1", ""));
         addPassengerRow(prefs.getString("name2", ""), prefs.getString("age2", ""), prefs.getString("gender2", ""));
 
-        // Date Picker
         btnPickDate.setOnClickListener(v -> {
             Calendar c = Calendar.getInstance();
             DatePickerDialog dpd = new DatePickerDialog(MainActivity.this, (view, year, month, dayOfMonth) -> {
@@ -166,7 +167,6 @@ public class MainActivity extends AppCompatActivity {
             dpd.show();
         });
 
-        // Search Trains (Date-wise dummy)
         btnSearchTrains.setOnClickListener(v -> {
             String from = etFrom.getText().toString().trim();
             String to = etTo.getText().toString().trim();
@@ -175,13 +175,37 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(this, "From, To aur Date select kijiye!", Toast.LENGTH_SHORT).show();
                 return;
             }
-            String trainList = "12137 - Punjab Mail (Departure 10:00)\n" +
-                               "11056 - Godan Express (Departure 14:30)\n" +
-                               "12345 - Sample Express (Departure 18:00)";
-            tvTrainList.setText(trainList);
+            llTrainList.removeAllViews();
+            String[] trains = {
+                "12137 - Punjab Mail",
+                "11056 - Godan Express",
+                "12345 - Sample Express",
+                "12230 - Lucknow Mail",
+                "12559 - Shiv Ganga Express",
+                "12561 - Swatantrata Senani Exp",
+                "15017 - LTT Gorakhpur Exp",
+                "12165 - LTT RJPB Exp",
+                "22119 - Tejas Express",
+                "11071 - Kamayani Express",
+                "12004 - Lucknow Swarn Shatabdi",
+                "22435 - Vande Bharat Exp",
+                "12301 - Rajdhani Express",
+                "12627 - Karnataka Express",
+                "12951 - Mumbai Rajdhani"
+            };
+            for (String train : trains) {
+                Button trainBtn = new Button(this);
+                trainBtn.setText(train);
+                trainBtn.setAllCaps(false);
+                trainBtn.setOnClickListener(v2 -> {
+                    String number = train.split(" ")[0];
+                    etTrainNo.setText(number);
+                    Toast.makeText(MainActivity.this, "Train selected: " + train, Toast.LENGTH_SHORT).show();
+                });
+                llTrainList.addView(trainBtn);
+            }
         });
 
-        // Add Passenger
         btnAddPassenger.setOnClickListener(v -> {
             if (passengerRows.size() >= 6) {
                 Toast.makeText(this, "Max 6 passengers allowed", Toast.LENGTH_SHORT).show();

@@ -255,3 +255,101 @@ btnPickDate.setOnClickListener(v -> {
         }
     });
 }
+private String extractCode(String fullStationName) {
+    int start = fullStationName.lastIndexOf("(");
+    int end = fullStationName.lastIndexOf(")");
+    if (start != -1 && end != -1 && end > start) {
+        return fullStationName.substring(start + 1, end);
+    }
+    return fullStationName;
+}
+
+private void initStationData() {
+    stationMap.put("ndls", "NEW DELHI (NDLS)");
+    stationMap.put("nzm", "H NIZAMUDDIN (NZM)");
+    stationMap.put("anvt", "ANAND VIHAR TERMINAL (ANVT)");
+    stationMap.put("dli", "DELHI (DLI)");
+    stationMap.put("bsb", "VARANASI JN (BSB)");
+    stationMap.put("jnu", "JAUNPUR JN (JNU)");
+    stationMap.put("jop", "JAUNPUR CITY (JOP)");
+    stationMap.put("ltt", "LOKMANYA TILAK TERMINUS (LTT)");
+    stationMap.put("cstm", "CST MUMBAI (CSTM)");
+    stationMap.put("csmt", "CST MUMBAI (CSMT)");
+    stationMap.put("bct", "MUMBAI CENTRAL (BCT)");
+    stationMap.put("mmct", "MUMBAI CENTRAL (MMCT)");
+    stationMap.put("adi", "AHMEDABAD JN (ADI)");
+    stationMap.put("nadl", "NADIAD JN (ND)");
+    stationMap.put("nd", "NADIAD JN (ND)");
+    stationMap.put("bpl", "BHOPAL (BPL)");
+    stationMap.put("hbj", "HABIBGANJ (HBJ)");
+    stationMap.put("rkmp", "RANI KAMLAPATI (RKMP)");
+    stationMap.put("jhs", "JHANSI JN (JHS)");
+    stationMap.put("gwl", "GWALIOR (GWL)");
+    stationMap.put("agc", "AGRA CANTT (AGC)");
+    stationMap.put("cnb", "KANPUR CENTRAL (CNB)");
+    stationMap.put("lko", "LUCKNOW (LKO)");
+    stationMap.put("ljn", "LUCKNOW JN (LJN)");
+    stationMap.put("pryj", "PRAYAGRAJ JN (PRYJ)");
+    stationMap.put("pnbe", "PATNA JN (PNBE)");
+    stationMap.put("rjpb", "RAJENDRA NAGAR (RJPB)");
+    stationMap.put("ghy", "GUWAHATI (GHY)");
+    stationMap.put("kyq", "KAMAKHYA (KYQ)");
+    stationMap.put("hwh", "HOWRAH JN (HWH)");
+    stationMap.put("sdah", "SEALDAH (SDAH)");
+    stationMap.put("koaa", "KOLKATA (KOAA)");
+    stationMap.put("mas", "MGR CHENNAI CENTRAL (MAS)");
+    stationMap.put("sbc", "KSR BENGALURU (SBC)");
+    stationMap.put("ypr", "YESVANTPUR JN (YPR)");
+    stationMap.put("sc", "SECUNDERABAD JN (SC)");
+    stationMap.put("hyb", "HYDERABAD DECCAN (HYB)");
+    stationMap.put("pune", "PUNE JN (PUNE)");
+    stationMap.put("st", "SURAT (ST)");
+    stationMap.put("brc", "VADODARA JN (BRC)");
+    stationMap.put("rtm", "RATLAM JN (RTM)");
+    stationMap.put("indb", "INDORE JN (INDB)");
+    stationMap.put("jbp", "JABALPUR (JBP)");
+    stationMap.put("ngp", "NAGPUR (NGP)");
+    stationMap.put("r", "RAIPUR JN (R)");
+    stationMap.put("bsp", "BILASPUR JN (BSP)");
+    stationMap.put("rnc", "RANCHI (RNC)");
+    stationMap.put("tata", "TATANAGAR JN (TATA)");
+    stationMap.put("dhn", "DHANBAD JN (DHN)");
+    stationMap.put("asn", "ASANSOL JN (ASN)");
+    stationMap.put("dgr", "DURGAPUR (DGR)");
+    stationMap.put("mldt", "MALDA TOWN (MLDT)");
+    stationMap.put("njp", "NEW JALPAIGURI (NJP)");
+    stationMap.put("kota", "KOTA JN (KOTA)");
+    stationMap.put("jp", "JAIPUR (JP)");
+    stationMap.put("ju", "JODHPUR JN (JU)");
+    stationMap.put("udz", "UDAIPUR CITY (UDZ)");
+    stationMap.put("aii", "AJMER JN (AII)");
+    stationMap.put("mtj", "MATHURA JN (MTJ)");
+    stationMap.put("aljn", "ALIGARH JN (ALJN)");
+    stationMap.put("mb", "MORADABAD (MB)");
+    stationMap.put("be", "BAREILLY (BE)");
+    stationMap.put("gkp", "GORAKHPUR JN (GKP)");
+    stationMap.put("ddn", "DEHRADUN (DDN)");
+    stationMap.put("hw", "HARIDWAR JN (HW)");
+    stationMap.put("asr", "AMRITSAR JN (ASR)");
+    stationMap.put("jat", "JAMMU TAWI (JAT)");
+    stationMap.put("cdg", "CHANDIGARH (CDG)");
+    stationMap.put("ldh", "LUDHIANA JN (LDH)");
+    stationMap.put("bti", "BATHINDA JN (BTI)");
+    stationMap.put("rjt", "RAJKOT JN (RJT)");
+    stationMap.put("bvc", "BHAVNAGAR TERMINUS (BVC)");
+    stationMap.put("jam", "JAMNAGAR (JAM)");
+    stationMap.put("gimb", "GANDHIDHAM JN (GIMB)");
+    stationMap.put("mao", "MADGAON (MAO)");
+    stationMap.put("maq", "MANGALURU CNTL (MAQ)");
+    stationMap.put("ers", "ERNAKULAM JN (ERS)");
+    stationMap.put("tvc", "THIRUVANANTHAPURAM (TVC)");
+    stationMap.put("cbe", "COIMBATORE JN (CBE)");
+    stationMap.put("mdu", "MADURAI JN (MDU)");
+    stationMap.put("vskp", "VISAKHAPATNAM (VSKP)");
+    stationMap.put("bza", "VIJAYAWADA JN (BZA)");
+    stationMap.put("bbs", "BHUBANESWAR (BBS)");
+    stationMap.put("puri", "PURI (PURI)");
+    stationMap.put("ctc", "CUTTACK (CTC)");
+    stationMap.put("dbrg", "DIBRUGARH (DBRG)");
+    stationMap.put("scl", "SILCHAR (SCL)");
+}

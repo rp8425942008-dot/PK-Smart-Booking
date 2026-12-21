@@ -164,3 +164,94 @@ btnPickDate.setOnClickListener(v -> {
     }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
     dpd.show();
 });
+    btnSearchTrains.setOnClickListener(v -> {
+        String from = etFrom.getText().toString().trim().toUpperCase();
+        String to = etTo.getText().toString().trim().toUpperCase();
+        String date = tvDate.getText().toString();
+
+        if (from.isEmpty() || to.isEmpty() || date.equals("No date selected")) {
+            Toast.makeText(this, "From, To aur Date select kijiye!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String fromCode = extractCode(from);
+        String toCode = extractCode(to);
+
+        String[] parts = date.split("/");
+        String apiDate = parts[2] + "-" + parts[1] + "-" + parts[0];
+
+        llTrainList.removeAllViews();
+        Toast.makeText(this, "Trains dhoondhe ja rahe hain...", Toast.LENGTH_SHORT).show();
+
+        String url = "https://api.irctc.dev/api/v1/trains/search?from=" + fromCode + "&to=" + toCode + "&date=" + apiDate;
+
+        Request request = new Request.Builder()
+                .url(url)
+                .header("x-api-key", API_KEY)
+                .header("accept", "application/json")
+                .build();
+
+        client.newCall(request).enqueue(new Callback() {
+            @Override
+            public void onFailure(Call call, IOException e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "API error: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+
+            @Override
+            public void onResponse(Call call, Response response) throws IOException {
+                String responseBody = response.body().string();
+                runOnUiThread(() -> {
+                    try {
+                        JSONObject json = new JSONObject(responseBody);
+                        if (!json.getBoolean("success")) {
+                            Toast.makeText(MainActivity.this, "Trains nahi mili", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        JSONArray data = json.getJSONArray("data");
+                        if (data.length() == 0) {
+                            Toast.makeText(MainActivity.this, "Is route par koi train nahi hai", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        for (int i = 0; i < data.length(); i++) {
+                            JSONObject train = data.getJSONObject(i);
+                            String trainNo = train.getString("trainNo");
+                            String trainName = train.getString("trainName");
+                            String fullText = trainNo + " - " + trainName;
+
+                            Button trainBtn = new Button(MainActivity.this);
+                            trainBtn.setText(fullText);
+                            trainBtn.setAllCaps(false);
+                            trainBtn.setOnClickListener(v2 -> {
+                                etTrainNo.setText(trainNo);
+                                Toast.makeText(MainActivity.this, "Train selected: " + fullText, Toast.LENGTH_SHORT).show();
+                            });
+                            llTrainList.addView(trainBtn);
+                        }
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "Parse error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+        });
+    });
+
+    btnAddPassenger.setOnClickListener(v -> {
+        if (passengerRows.size() >= 6) {
+            Toast.makeText(this, "Max 6 passengers allowed", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        addPassengerRow("", "", "");
+    });
+
+    btnSaveDetails.setOnClickListener(v -> saveAllDetails());
+
+    btnStartAutoBook.setOnClickListener(v -> {
+        saveAllDetails();
+        Intent intent = getPackageManager().getLaunchIntentForPackage("cris.org.in.prs.ima");
+        if (intent != null) {
+            startActivity(intent);
+        } else {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.irctc.co.in")));
+        }
+    });
+}

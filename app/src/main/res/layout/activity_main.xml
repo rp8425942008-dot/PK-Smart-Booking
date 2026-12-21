@@ -1,149 +1,228 @@
-package com.pk.smartbooking;
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
 
-import android.app.DatePickerDialog;
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.net.Uri;
-import android.os.Bundle;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
-import android.widget.Spinner;
-import android.widget.TextView;
-import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity;
-import java.util.Calendar;
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
 
-public class MainActivity extends AppCompatActivity {
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="PK Smart Booking"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp"/>
 
-    EditText etUserId, etPassword, etFrom, etTo, etTrainNo;
-    EditText etName1, etAge1, etGender1, etName2, etAge2, etGender2;
-    Spinner spinnerQuota, spinnerClass;
-    RadioGroup rgPayment;
-    TextView tvTrainList, tvDate;
-    Button btnSearchTrains, btnPickDate, btnAddPassenger, btnSaveDetails, btnStartAutoBook;
+        <EditText
+            android:id="@+id/etUserId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="IRCTC User ID" />
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        <EditText
+            android:id="@+id/etPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="IRCTC Password"
+            android:inputType="textPassword" />
 
-        // Bind views
-        etUserId = findViewById(R.id.etUserId);
-        etPassword = findViewById(R.id.etPassword);
-        etFrom = findViewById(R.id.etFrom);
-        etTo = findViewById(R.id.etTo);
-        etTrainNo = findViewById(R.id.etTrainNo);
-        etName1 = findViewById(R.id.etName1);
-        etAge1 = findViewById(R.id.etAge1);
-        etGender1 = findViewById(R.id.etGender1);
-        etName2 = findViewById(R.id.etName2);
-        etAge2 = findViewById(R.id.etAge2);
-        etGender2 = findViewById(R.id.etGender2);
-        spinnerQuota = findViewById(R.id.spinnerQuota);
-        spinnerClass = findViewById(R.id.spinnerClass);
-        rgPayment = findViewById(R.id.rgPayment);
-        tvTrainList = findViewById(R.id.tvTrainList);
-        tvDate = findViewById(R.id.tvDate);
-        btnSearchTrains = findViewById(R.id.btnSearchTrains);
-        btnPickDate = findViewById(R.id.btnPickDate);
-        btnAddPassenger = findViewById(R.id.btnAddPassenger);
-        btnSaveDetails = findViewById(R.id.btnSaveDetails);
-        btnStartAutoBook = findViewById(R.id.btnStartAutoBook);
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Journey Details"
+            android:textStyle="bold"
+            android:layout_marginTop="12dp"/>
 
-        // Quota Dropdown Setup
-        String[] quotas = {"General", "Tatkal", "Premium Tatkal", "Ladies", "Senior Citizen"};
-        ArrayAdapter<String> quotaAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, quotas);
-        quotaAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinnerQuota.setAdapter(quotaAdapter);
+        <EditText
+            android:id="@+id/etFrom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="From Station (e.g. JNU)"/>
 
-        // Class Dropdown Setup
-        String[] classes = {"SL", "3A", "2A", "1A"};
-        ArrayAdapter<String> classAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, classes);
-        classAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinnerClass.setAdapter(classAdapter);
+        <EditText
+            android:id="@+id/etTo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="To Station (e.g. LTT)"/>
 
-        // Load saved data
-        SharedPreferences prefs = getSharedPreferences("PKData", MODE_PRIVATE);
-        etUserId.setText(prefs.getString("userId", ""));
-        etPassword.setText(prefs.getString("password", ""));
-        etFrom.setText(prefs.getString("from", ""));
-        etTo.setText(prefs.getString("to", ""));
-        etTrainNo.setText(prefs.getString("trainNo", ""));
-        etName1.setText(prefs.getString("name1", ""));
-        etAge1.setText(prefs.getString("age1", ""));
-        etGender1.setText(prefs.getString("gender1", ""));
-        etName2.setText(prefs.getString("name2", ""));
-        etAge2.setText(prefs.getString("age2", ""));
-        etGender2.setText(prefs.getString("gender2", ""));
-        tvDate.setText(prefs.getString("date", "No date selected"));
+        <Button
+            android:id="@+id/btnSearchTrains"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Search Trains"
+            android:layout_marginTop="4dp"/>
 
-        // Date Picker
-        btnPickDate.setOnClickListener(v -> {
-            Calendar c = Calendar.getInstance();
-            DatePickerDialog dpd = new DatePickerDialog(MainActivity.this, (view, year, month, dayOfMonth) -> {
-                String dateStr = dayOfMonth + "/" + (month + 1) + "/" + year;
-                tvDate.setText(dateStr);
-            }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
-            dpd.show();
-        });
+        <TextView
+            android:id="@+id/tvTrainList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Train list yahan dikhegi..."
+            android:padding="8dp"
+            android:background="#F0F0F0"
+            android:layout_marginTop="4dp"/>
 
-        // Search Trains (dummy list example)
-        btnSearchTrains.setOnClickListener(v -> {
-            String from = etFrom.getText().toString().trim();
-            String to = etTo.getText().toString().trim();
-            if (from.isEmpty() || to.isEmpty()) {
-                Toast.makeText(MainActivity.this, "From aur To station daaliye", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            String trainList = "12137 - Punjab Mail\n11056 - Godan Express\n12345 - Sample Express";
-            tvTrainList.setText(trainList);
-            Toast.makeText(MainActivity.this, "Train list update ho gayi (dummy)", Toast.LENGTH_SHORT).show();
-        });
+        <EditText
+            android:id="@+id/etTrainNo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter/Select Train Number"
+            android:layout_marginTop="4dp"/>
 
-        // Add Passenger
-        btnAddPassenger.setOnClickListener(v -> {
-            Toast.makeText(MainActivity.this, "Agle step mein 6 passengers ka full system aayega!", Toast.LENGTH_SHORT).show();
-        });
+        <Button
+            android:id="@+id/btnPickDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Select Journey Date"
+            android:layout_marginTop="8dp"/>
 
-        // Save All Details
-        btnSaveDetails.setOnClickListener(v -> {
-            SharedPreferences.Editor editor = getSharedPreferences("PKData", MODE_PRIVATE).edit();
-            editor.putString("userId", etUserId.getText().toString());
-            editor.putString("password", etPassword.getText().toString());
-            editor.putString("from", etFrom.getText().toString());
-            editor.putString("to", etTo.getText().toString());
-            editor.putString("trainNo", etTrainNo.getText().toString());
-            editor.putString("quota", spinnerQuota.getSelectedItem().toString());
-            editor.putString("class", spinnerClass.getSelectedItem().toString());
-            editor.putString("date", tvDate.getText().toString());
-            editor.putString("name1", etName1.getText().toString());
-            editor.putString("age1", etAge1.getText().toString());
-            editor.putString("gender1", etGender1.getText().toString());
-            editor.putString("name2", etName2.getText().toString());
-            editor.putString("age2", etAge2.getText().toString());
-            editor.putString("gender2", etGender2.getText().toString());
+        <TextView
+            android:id="@+id/tvDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="No date selected"
+            android:textSize="16sp"
+            android:padding="8dp"/>
 
-            int selectedPaymentId = rgPayment.getCheckedRadioButtonId();
-            RadioButton rb = findViewById(selectedPaymentId);
-            editor.putString("paymentMethod", rb != null ? rb.getText().toString() : "PhonePe/UPI QR");
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Quota"
+            android:textStyle="bold"
+            android:layout_marginTop="8dp"/>
 
-            editor.apply();
-            Toast.makeText(MainActivity.this, "Saari Details Save Ho Gayi!", Toast.LENGTH_SHORT).show();
-        });
+        <Spinner
+            android:id="@+id/spinnerQuota"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
 
-        // Start Auto Booking
-        btnStartAutoBook.setOnClickListener(v -> {
-            btnSaveDetails.performClick();
-            Toast.makeText(MainActivity.this, "Auto Booking start... IRCTC khul raha hai!", Toast.LENGTH_LONG).show();
-            Intent intent = getPackageManager().getLaunchIntentForPackage("cris.org.in.prs.ima");
-            if (intent != null) {
-                startActivity(intent);
-            } else {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.irctc.co.in")));
-            }
-        });
-    }
-}
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Class"
+            android:textStyle="bold"
+            android:layout_marginTop="8dp"/>
+
+        <Spinner
+            android:id="@+id/spinnerClass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Passengers (Max 6)"
+            android:textStyle="bold"
+            android:layout_marginTop="12dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <EditText
+                android:id="@+id/etName1"
+                android:layout_width="0dp"
+                android:layout_weight="1.2"
+                android:layout_height="wrap_content"
+                android:hint="Name"/>
+
+            <EditText
+                android:id="@+id/etAge1"
+                android:layout_width="0dp"
+                android:layout_weight="0.6"
+                android:layout_height="wrap_content"
+                android:hint="Age"
+                android:inputType="number"/>
+
+            <EditText
+                android:id="@+id/etGender1"
+                android:layout_width="0dp"
+                android:layout_weight="0.6"
+                android:layout_height="wrap_content"
+                android:hint="M/F"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <EditText
+                android:id="@+id/etName2"
+                android:layout_width="0dp"
+                android:layout_weight="1.2"
+                android:layout_height="wrap_content"
+                android:hint="Name"/>
+
+            <EditText
+                android:id="@+id/etAge2"
+                android:layout_width="0dp"
+                android:layout_weight="0.6"
+                android:layout_height="wrap_content"
+                android:hint="Age"
+                android:inputType="number"/>
+
+            <EditText
+                android:id="@+id/etGender2"
+                android:layout_width="0dp"
+                android:layout_weight="0.6"
+                android:layout_height="wrap_content"
+                android:hint="M/F"/>
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnAddPassenger"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ Add Another Passenger"
+            android:layout_marginTop="8dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Payment Method"
+            android:textStyle="bold"
+            android:layout_marginTop="12dp"/>
+
+        <RadioGroup
+            android:id="@+id/rgPayment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/rbPhonePeQr"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PhonePe / UPI QR"
+                android:checked="true"/>
+
+            <RadioButton
+                android:id="@+id/rbPaytmQr"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Paytm QR"/>
+        </RadioGroup>
+
+        <Button
+            android:id="@+id/btnSaveDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Save All Details"
+            android:layout_marginTop="16dp"/>
+
+        <Button
+            android:id="@+id/btnStartAutoBook"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Start Auto Booking"
+            android:backgroundTint="#4CAF50"
+            android:layout_marginTop="8dp"/>
+
+    </LinearLayout>
+</ScrollView>

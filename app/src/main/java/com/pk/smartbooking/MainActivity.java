@@ -19,11 +19,19 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -36,7 +44,9 @@ public class MainActivity extends AppCompatActivity {
 
     List<LinearLayout> passengerRows = new ArrayList<>();
     Map<String, String> stationMap = new HashMap<>();
-    Map<String, List<String>> routeTrains = new HashMap<>();
+    OkHttpClient client = new OkHttpClient();
+
+    String API_KEY = "re_live_3b5a9178ccd44897053d0386aa988b16";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,7 +75,6 @@ public class MainActivity extends AppCompatActivity {
         btnStartAutoBook = findViewById(R.id.btnStartAutoBook);
 
         initStationData();
-        initTrainRoutes();
 
         String[] quotas = {"General", "Tatkal", "Premium Tatkal", "Ladies", "Senior Citizen"};
         ArrayAdapter<String> quotaAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, quotas);
@@ -163,35 +172,71 @@ public class MainActivity extends AppCompatActivity {
             String from = etFrom.getText().toString().trim().toUpperCase();
             String to = etTo.getText().toString().trim().toUpperCase();
             String date = tvDate.getText().toString();
+
             if (from.isEmpty() || to.isEmpty() || date.equals("No date selected")) {
                 Toast.makeText(this, "From, To aur Date select kijiye!", Toast.LENGTH_SHORT).show();
                 return;
             }
-            llTrainList.removeAllViews();
+
             String fromCode = extractCode(from);
             String toCode = extractCode(to);
-            String key = fromCode + "-" + toCode;
 
-            List<String> trains = routeTrains.get(key);
-            if (trains == null || trains.isEmpty()) {
-                trains = new ArrayList<>();
-                trains.add("11056 - Godan Express");
-                trains.add("15017 - LTT Gorakhpur Exp");
-                trains.add("12165 - LTT RJPB Exp");
-                trains.add("12559 - Shiv Ganga Express");
-            }
+            String[] parts = date.split("/");
+            String apiDate = parts[2] + "-" + parts[1] + "-" + parts[0];
 
-            for (String train : trains) {
-                Button trainBtn = new Button(this);
-                trainBtn.setText(train);
-                trainBtn.setAllCaps(false);
-                trainBtn.setOnClickListener(v2 -> {
-                    String number = train.split(" ")[0];
-                    etTrainNo.setText(number);
-                    Toast.makeText(MainActivity.this, "Train selected: " + train, Toast.LENGTH_SHORT).show();
-                });
-                llTrainList.addView(trainBtn);
-            }
+            llTrainList.removeAllViews();
+            Toast.makeText(this, "Trains dhoondhe ja rahe hain...", Toast.LENGTH_SHORT).show();
+
+            String url = "https://api.irctc.dev/api/v1/trains/search?from=" + fromCode + "&to=" + toCode + "&date=" + apiDate;
+
+            Request request = new Request.Builder()
+                    .url(url)
+                    .header("x-api-key", API_KEY)
+                    .header("accept", "application/json")
+                    .build();
+
+            client.newCall(request).enqueue(new Callback() {
+                @Override
+                public void onFailure(Call call, IOException e) {
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "API error: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+
+                @Override
+                public void onResponse(Call call, Response response) throws IOException {
+                    String responseBody = response.body().string();
+                    runOnUiThread(() -> {
+                        try {
+                            JSONObject json = new JSONObject(responseBody);
+                            if (!json.getBoolean("success")) {
+                                Toast.makeText(MainActivity.this, "Trains nahi mili", Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            JSONArray data = json.getJSONArray("data");
+                            if (data.length() == 0) {
+                                Toast.makeText(MainActivity.this, "Is route par koi train nahi hai", Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            for (int i = 0; i < data.length(); i++) {
+                                JSONObject train = data.getJSONObject(i);
+                                String trainNo = train.getString("trainNo");
+                                String trainName = train.getString("trainName");
+                                String fullText = trainNo + " - " + trainName;
+
+                                Button trainBtn = new Button(MainActivity.this);
+                                trainBtn.setText(fullText);
+                                trainBtn.setAllCaps(false);
+                                trainBtn.setOnClickListener(v2 -> {
+                                    etTrainNo.setText(trainNo);
+                                    Toast.makeText(MainActivity.this, "Train selected: " + fullText, Toast.LENGTH_SHORT).show();
+                                });
+                                llTrainList.addView(trainBtn);
+                            }
+                        } catch (Exception e) {
+                            Toast.makeText(MainActivity.this, "Parse error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }
+            });
         });
 
         btnAddPassenger.setOnClickListener(v -> {
@@ -314,36 +359,6 @@ public class MainActivity extends AppCompatActivity {
         stationMap.put("scl", "SILCHAR (SCL)");
     }
 
-    private void initTrainRoutes() {
-        List<String> adiNdls = new ArrayList<>();
-        adiNdls.add("12957 - Swarna Jayanti Rajdhani");
-        adiNdls.add("12009 - Shatabdi Express");
-        adiNdls.add("12915 - Ashram Express");
-        routeTrains.put("ADI-NDLS", adiNdls);
-        routeTrains.put("NDLS-ADI", adiNdls);
-
-        List<String> bsbNdls = new ArrayList<>();
-        bsbNdls.add("12559 - Shiv Ganga Express");
-        bsbNdls.add("22435 - Vande Bharat Exp");
-        bsbNdls.add("12230 - Lucknow Mail");
-        routeTrains.put("BSB-NDLS", bsbNdls);
-        routeTrains.put("NDLS-BSB", bsbNdls);
-
-        List<String> jnuLtt = new ArrayList<>();
-        jnuLtt.add("15017 - LTT Gorakhpur Exp");
-        jnuLtt.add("12165 - LTT RJPB Exp");
-        jnuLtt.add("11056 - Godan Express");
-        routeTrains.put("JNU-LTT", jnuLtt);
-        routeTrains.put("LTT-JNU", jnuLtt);
-
-        List<String> bsbLtt = new ArrayList<>();
-        bsbLtt.add("15017 - LTT Gorakhpur Exp");
-        bsbLtt.add("12165 - LTT RJPB Exp");
-        bsbLtt.add("11056 - Godan Express");
-        routeTrains.put("BSB-LTT", bsbLtt);
-        routeTrains.put("LTT-BSB", bsbLtt);
-    }
-
     private void loadAccountsSpinner() {
         SharedPreferences prefs = getSharedPreferences("PKAccounts", MODE_PRIVATE);
         String accounts = prefs.getString("accounts", "");
@@ -408,14 +423,4 @@ public class MainActivity extends AppCompatActivity {
         for (int i = 0; i < passengerRows.size(); i++) {
             LinearLayout row = passengerRows.get(i);
             EditText etName = (EditText) row.getChildAt(0);
-            EditText etAge = (EditText) row.getChildAt(1);
-            EditText etGender = (EditText) row.getChildAt(2);
-
-            editor.putString("name" + (i + 1), etName.getText().toString());
-            editor.putString("age" + (i + 1), etAge.getText().toString());
-            editor.putString("gender" + (i + 1), etGender.getText().toString());
-        }
-        editor.apply();
-        Toast.makeText(this, "Saari Details Save Ho Gayi!", Toast.LENGTH_SHORT).show();
-    }
-}
+            Ed

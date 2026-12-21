@@ -35,7 +35,7 @@ import okhttp3.Response;
 
 public class MainActivity extends AppCompatActivity {
 
-    EditText etUserId, etPassword, etFrom, etTo, etTrainNo;
+    EditText etUserId, etPassword, etMpin, etFrom, etTo, etTrainNo;
     TextView tvFromSuggestion, tvToSuggestion, tvDate;
     LinearLayout llTrainList, llPassengers;
     Spinner spinnerAccounts, spinnerQuota, spinnerClass;

@@ -17,8 +17,7 @@ import java.util.*;
 import okhttp3.*;
 
 public class MainActivity extends AppCompatActivity {
-
-    EditText etUserId, etPassword, etMpin, etFrom, etTo, etTrainNo;
+EditText etUserId, etPassword, etMpin, etFrom, etTo, etTrainNo;
 TextView tvFromSuggestion, tvToSuggestion, tvDate;
 LinearLayout llTrainList, llPassengers;
 Spinner spinnerAccounts, spinnerQuota, spinnerClass;

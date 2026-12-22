@@ -19,11 +19,11 @@ import okhttp3.*;
 public class MainActivity extends AppCompatActivity {
 
     EditText etUserId, etPassword, etMpin, etFrom, etTo, etTrainNo;
-    TextView tvFromSuggestion, tvToSuggestion, tvDate;
-    LinearLayout llTrainList, llPassengers;
-    Spinner spinnerAccounts, spinnerQuota, spinnerClass;
-    RadioGroup rgPayment;
-    Button btnSaveAccount, btnSearchTrains, btnPickDate, btnAddPassenger, btnSaveDetails, btnStartAutoBook;
+TextView tvFromSuggestion, tvToSuggestion, tvDate;
+LinearLayout llTrainList, llPassengers;
+Spinner spinnerAccounts, spinnerQuota, spinnerClass;
+RadioGroup rgPayment;
+Button btnSaveAccount, btnSearchTrains, btnPickDate, btnAddPassenger, btnSaveDetails, btnStartAutoBook;
 
     List<LinearLayout> passengerRows = new ArrayList<>();
     Map<String, String> stationMap = new HashMap<>();
